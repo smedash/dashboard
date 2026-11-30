@@ -232,3 +232,221 @@ export function downloadArticlePdf(article: ArticleDownloadSource) {
 
   doc.save(`${fileBaseName(article)}.pdf`);
 }
+
+type InlineStyle = { bold?: boolean; italics?: boolean; underline?: { type: "single" } };
+
+export async function downloadArticleDocx(article: ArticleDownloadSource) {
+  const {
+    Document,
+    ExternalHyperlink,
+    HeadingLevel,
+    LevelFormat,
+    Packer,
+    Paragraph,
+    Table,
+    TableCell,
+    TableRow,
+    TextRun,
+    WidthType,
+  } = await import("docx");
+
+  type Inline = InstanceType<typeof TextRun> | InstanceType<typeof ExternalHyperlink>;
+  type Block = InstanceType<typeof Paragraph> | InstanceType<typeof Table>;
+
+  const title = article.title.trim() || "Artikel";
+  const parsed = new DOMParser().parseFromString(article.htmlContent || "", "text/html");
+  parsed.querySelectorAll("style, script, noscript").forEach((el) => el.remove());
+
+  const collectInline = (node: Node, style: InlineStyle = {}): Inline[] => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = (node.textContent || "").replace(/\s+/g, " ");
+      return text ? [new TextRun({ text, ...style })] : [];
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return [];
+    const el = node as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+    if (tag === "br") return [new TextRun({ text: "", break: 1 })];
+
+    const next: InlineStyle = { ...style };
+    if (tag === "strong" || tag === "b") next.bold = true;
+    if (tag === "em" || tag === "i") next.italics = true;
+    if (tag === "u") next.underline = { type: "single" };
+
+    if (tag === "a") {
+      const href = el.getAttribute("href") || "";
+      const text = (el.textContent || "").replace(/\s+/g, " ");
+      if (/^(https?:|mailto:)/i.test(href) && text.trim()) {
+        return [
+          new ExternalHyperlink({
+            link: href,
+            children: [new TextRun({ text, ...next, style: "Hyperlink" })],
+          }),
+        ];
+      }
+    }
+
+    return Array.from(el.childNodes).flatMap((child) => collectInline(child, next));
+  };
+
+  const inlineChildren = (el: Element): Inline[] => {
+    const runs = collectInline(el);
+    return runs.length ? runs : [new TextRun("")];
+  };
+
+  const headingLevels: Record<string, (typeof HeadingLevel)[keyof typeof HeadingLevel]> = {
+    h1: HeadingLevel.HEADING_1,
+    h2: HeadingLevel.HEADING_2,
+    h3: HeadingLevel.HEADING_3,
+    h4: HeadingLevel.HEADING_4,
+    h5: HeadingLevel.HEADING_5,
+    h6: HeadingLevel.HEADING_6,
+  };
+
+  let orderedListCount = 0;
+  let skippedTitle = false;
+
+  const convertList = (list: Element, level: number): Block[] => {
+    const ordered = list.tagName.toLowerCase() === "ol";
+    const instance = ordered ? orderedListCount++ : 0;
+    const blocks: Block[] = [];
+    for (const li of Array.from(list.children)) {
+      if (li.tagName.toLowerCase() !== "li") continue;
+      const nested = Array.from(li.children).filter((c) => /^(ul|ol)$/i.test(c.tagName));
+      const clone = li.cloneNode(true) as Element;
+      clone.querySelectorAll(":scope > ul, :scope > ol").forEach((c) => c.remove());
+      blocks.push(
+        new Paragraph({
+          children: inlineChildren(clone),
+          ...(ordered
+            ? { numbering: { reference: "article-ordered", level, instance } }
+            : { bullet: { level } }),
+        })
+      );
+      for (const sub of nested) blocks.push(...convertList(sub, Math.min(level + 1, 8)));
+    }
+    return blocks;
+  };
+
+  const convertTable = (table: Element): Block => {
+    const rows = Array.from(table.querySelectorAll("tr")).filter((tr) => tr.closest("table") === table);
+    const columnCount = Math.max(1, ...rows.map((tr) => tr.children.length));
+    return new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: rows.map(
+        (tr) =>
+          new TableRow({
+            tableHeader: tr.parentElement?.tagName.toLowerCase() === "thead",
+            children: Array.from(tr.children).map(
+              (cell) =>
+                new TableCell({
+                  width: { size: Math.floor(100 / columnCount), type: WidthType.PERCENTAGE },
+                  columnSpan: Number(cell.getAttribute("colspan")) || undefined,
+                  children: [
+                    new Paragraph({
+                      children: cell.tagName.toLowerCase() === "th"
+                        ? collectInline(cell, { bold: true })
+                        : inlineChildren(cell),
+                    }),
+                  ],
+                })
+            ),
+          })
+      ),
+    });
+  };
+
+  const convertBlocks = (parent: Element): Block[] => {
+    const blocks: Block[] = [];
+    let pendingInline: Inline[] = [];
+    const flushInline = () => {
+      if (pendingInline.length) blocks.push(new Paragraph({ children: pendingInline }));
+      pendingInline = [];
+    };
+
+    for (const node of Array.from(parent.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if ((node.textContent || "").trim()) pendingInline.push(...collectInline(node));
+        continue;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      const el = node as Element;
+      const tag = el.tagName.toLowerCase();
+
+      if (headingLevels[tag]) {
+        flushInline();
+        const text = (el.textContent || "").trim();
+        if (!skippedTitle && tag === "h1" && text.toLowerCase() === title.toLowerCase()) {
+          skippedTitle = true;
+          continue;
+        }
+        skippedTitle = true;
+        if (text) blocks.push(new Paragraph({ heading: headingLevels[tag], children: inlineChildren(el) }));
+      } else if (tag === "p") {
+        flushInline();
+        skippedTitle = true;
+        if ((el.textContent || "").trim()) blocks.push(new Paragraph({ children: inlineChildren(el) }));
+      } else if (tag === "ul" || tag === "ol") {
+        flushInline();
+        skippedTitle = true;
+        blocks.push(...convertList(el, 0));
+      } else if (tag === "blockquote") {
+        flushInline();
+        skippedTitle = true;
+        blocks.push(
+          new Paragraph({
+            children: collectInline(el, { italics: true }),
+            indent: { left: 567 },
+          })
+        );
+      } else if (tag === "table") {
+        flushInline();
+        skippedTitle = true;
+        blocks.push(convertTable(el), new Paragraph({ children: [] }));
+      } else if (tag === "img" || tag === "hr" || tag === "svg") {
+        continue;
+      } else if (/^(div|section|article|main|header|footer|aside|figure|figcaption|body)$/.test(tag)) {
+        flushInline();
+        blocks.push(...convertBlocks(el));
+      } else {
+        pendingInline.push(...collectInline(el));
+      }
+    }
+    flushInline();
+    return blocks;
+  };
+
+  const body = convertBlocks(parsed.body);
+
+  const doc = new Document({
+    creator: "GSC Dashboard",
+    title,
+    description: article.metaDescription?.trim() || undefined,
+    styles: {
+      default: { document: { run: { font: "Calibri", size: 22 } } },
+    },
+    numbering: {
+      config: [
+        {
+          reference: "article-ordered",
+          levels: Array.from({ length: 9 }, (_, level) => ({
+            level,
+            format: LevelFormat.DECIMAL,
+            text: `%${level + 1}.`,
+            style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } },
+          })),
+        },
+      ],
+    },
+    sections: [
+      {
+        children: [
+          new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(title)] }),
+          ...(body.length ? body : [new Paragraph({ children: [new TextRun("Kein Inhalt.")] })]),
+        ],
+      },
+    ],
+  });
+
+  const blob = await Packer.toBlob(doc);
+  triggerDownload(`${fileBaseName(article)}.docx`, blob);
+}

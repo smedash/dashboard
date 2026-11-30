@@ -13,7 +13,7 @@ import {
 } from "@/lib/content-workflow";
 import { formatReviewDueDate } from "@/lib/review-deadline";
 import { downloadContentReviewPdf } from "@/lib/content-review-pdf";
-import { downloadArticleHtml, downloadArticlePdf } from "@/lib/article-download";
+import { downloadArticleDocx, downloadArticleHtml, downloadArticlePdf } from "@/lib/article-download";
 import { applyCanonicalArticleStyles, extractArticleMeta } from "@/lib/article-html";
 import { SeoMetaPanel } from "@/components/content-check/SeoMetaPanel";
 import { useLocale, useMessages } from "@/i18n/I18nProvider";
@@ -510,6 +510,14 @@ export function ArticleReviewView({
           title={t.downloadPdf}
         >
           PDF
+        </button>
+        <button
+          type="button"
+          onClick={() => downloadArticleDocx(article)}
+          className="px-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600"
+          title={t.downloadWord}
+        >
+          Word
         </button>
         {showPdfActions && (
           <>
