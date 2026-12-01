@@ -84,6 +84,8 @@ const COMPETITOR_BRANDS = [
   { label: "Comparis", terms: ["comparis"] },
   { label: "VZ", terms: ["vz", "vermögenszentrum"] },
   { label: "Revolut", terms: ["revolut"] },
+  { label: "VIAC", terms: ["viac"] },
+  { label: "Frankly", terms: ["frankly"] },
 ];
 
 interface BrandVolume {
