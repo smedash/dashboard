@@ -86,6 +86,9 @@ const COMPETITOR_BRANDS = [
   { label: "Revolut", terms: ["revolut"] },
   { label: "VIAC", terms: ["viac"] },
   { label: "Frankly", terms: ["frankly"] },
+  { label: "finpension", terms: ["finpension"] },
+  { label: "Selma", terms: ["selma"] },
+  { label: "Yuh", terms: ["yuh"] },
 ];
 
 interface BrandVolume {
