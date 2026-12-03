@@ -148,6 +148,23 @@ export const seoHelperKeywordMappingMessages = defineMessages({
         `Nicht alle Suchvolumen konnten geholt werden (${research} Keyword-Recherchen, ${volume} Topics)${reason ? `: ${reason}` : ""}. Beim nächsten Öffnen des Tabs wird es erneut versucht.`,
       svMissingReadOnly: (research: number, volume: number) =>
         `Es fehlen noch ${research} Keyword-Recherchen und ${volume} Topic-Suchvolumen (können nur mit Schreibrechten geholt werden).`,
+      intent: {
+        column: "Search Intent",
+        columnHint: "Suchintention des Topic-Begriffs (DataForSEO Labs), mit Wahrscheinlichkeit und sekundären Intents im Tooltip",
+        probability: "Wahrscheinlichkeit",
+        secondary: "Sekundär",
+        filterAll: "Search Intent: alle",
+        labels: {
+          informational: "Informativ",
+          navigational: "Navigational",
+          commercial: "Kommerziell",
+          transactional: "Transaktional",
+        } as Record<string, string>,
+        running: (done: number, total: number) => `Hole Search Intent der Topic-Begriffe von DataForSEO (${done}/${total})…`,
+        failed: (count: number, reason?: string) =>
+          `Für ${count} Topics konnte kein Search Intent geholt werden${reason ? `: ${reason}` : ""}. Beim nächsten Öffnen des Tabs wird es erneut versucht.`,
+        missingReadOnly: (count: number) => `Für ${count} Topics fehlt noch der Search Intent (kann nur mit Schreibrechten geholt werden).`,
+      },
       sortTopic: "Sortierung: Topic A–Z",
       sortPriority: "Sortierung: Priorität",
       relevance: {
@@ -625,6 +642,23 @@ export const seoHelperKeywordMappingMessages = defineMessages({
         `Not all search volumes could be fetched (${research} keyword researches, ${volume} topics)${reason ? `: ${reason}` : ""}. It will be retried the next time the tab is opened.`,
       svMissingReadOnly: (research: number, volume: number) =>
         `${research} keyword researches and ${volume} topic search volumes are still missing (requires edit rights).`,
+      intent: {
+        column: "Search intent",
+        columnHint: "Search intent of the topic term (DataForSEO Labs), with probability and secondary intents in the tooltip",
+        probability: "Probability",
+        secondary: "Secondary",
+        filterAll: "Search intent: all",
+        labels: {
+          informational: "Informational",
+          navigational: "Navigational",
+          commercial: "Commercial",
+          transactional: "Transactional",
+        } as Record<string, string>,
+        running: (done: number, total: number) => `Fetching search intent of the topic terms from DataForSEO (${done}/${total})…`,
+        failed: (count: number, reason?: string) =>
+          `No search intent could be fetched for ${count} topics${reason ? `: ${reason}` : ""}. It will be retried the next time the tab is opened.`,
+        missingReadOnly: (count: number) => `Search intent is still missing for ${count} topics (requires edit rights).`,
+      },
       sortTopic: "Sort: topic A–Z",
       sortPriority: "Sort: priority",
       relevance: {

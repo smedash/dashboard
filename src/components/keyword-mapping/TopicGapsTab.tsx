@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useLocale, useMessages } from "@/i18n/I18nProvider";
 import { seoHelperKeywordMappingMessages } from "@/i18n/messages/seo-helper-keyword-mapping";
 import { downloadExcel } from "@/lib/excel-export";
-import type { ProjectTopicGap, ProjectTopicGapsResponse, TopicRelevanceTier } from "@/lib/keyword-map/shared";
+import { SEARCH_INTENTS, type ProjectTopicGap, type ProjectTopicGapsResponse, type TopicRelevanceTier } from "@/lib/keyword-map/shared";
 import { BrandExclusionButton } from "./BrandExclusionButton";
 import { TopicBlocklistButton } from "./TopicBlocklistButton";
 import { TopicSuggestionsModal } from "./TopicSuggestionsModal";
@@ -24,6 +24,13 @@ const TIER_CLASS: Record<TopicRelevanceTier, string> = {
   adjacent: "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300",
   peripheral: "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
   offtopic: "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+};
+
+const INTENT_CLASS: Record<string, string> = {
+  informational: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  navigational: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+  commercial: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+  transactional: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
 };
 
 function shortUrl(url: string) {
@@ -56,6 +63,7 @@ export function TopicGapsTab({
   const [urlFilter, setUrlFilter] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [relevanceFilter, setRelevanceFilter] = useState<RelevanceFilter>("");
+  const [intentFilter, setIntentFilter] = useState("");
   const [sort, setSort] = useState<SortKey>("priority");
   const [page, setPage] = useState(0);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -74,8 +82,9 @@ export function TopicGapsTab({
     void load();
   }, [load]);
 
-  const [progress, setProgress] = useState<{ phase: "research" | "volume" | "relevance"; done: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{ phase: "research" | "volume" | "intent" | "relevance"; done: number; total: number } | null>(null);
   const [failures, setFailures] = useState<{ research: number; volume: number; lastError?: string } | null>(null);
+  const [intentFailures, setIntentFailures] = useState<{ count: number; lastError?: string } | null>(null);
   const [relevanceFailures, setRelevanceFailures] = useState<{ count: number; lastError?: string } | null>(null);
   const fetchStarted = useRef(false);
   const unmounted = useRef(false);
@@ -86,13 +95,14 @@ export function TopicGapsTab({
     };
   }, []);
 
-  // Fehlende Werte einmal pro Tab-Aufruf nachladen: erst SEOSpark-Recherchen der Fokus-Keywords, dann Topic-Suchvolumen, dann Kernnähe
+  // Fehlende Werte einmal pro Tab-Aufruf nachladen: erst SEOSpark-Recherchen der Fokus-Keywords, dann Topic-Suchvolumen, Search Intent und Kernnähe
   useEffect(() => {
     if (!data || !editable || fetchStarted.current) return;
     const pending = data.unresearched;
     const volumeMissing = data.topicSvMissing ?? 0;
+    const intentMissing = data.intentMissing;
     const relevanceMissing = data.relevanceMissing;
-    if (pending.length === 0 && volumeMissing === 0 && relevanceMissing === 0) return;
+    if (pending.length === 0 && volumeMissing === 0 && intentMissing === 0 && relevanceMissing === 0) return;
     fetchStarted.current = true;
     void (async () => {
       const failed = { research: 0, volume: 0, lastError: undefined as string | undefined };
@@ -138,6 +148,28 @@ export function TopicGapsTab({
         await load();
       }
 
+      const intentFailed = { count: 0, lastError: undefined as string | undefined };
+      let classified = 0;
+      let unclassified = intentMissing;
+      while (unclassified > 0 && !unmounted.current) {
+        setProgress({ phase: "intent", done: classified, total: intentMissing });
+        try {
+          const res = await apiFetch<{ fetched: number; failed: number; remaining: number }>(
+            `/api/seo-helper/keyword-mapping/projects/${projectId}/topic-intent`,
+            { method: "POST" }
+          );
+          classified += res.fetched;
+          intentFailed.count = res.failed;
+          if (res.fetched === 0) break;
+          unclassified = res.remaining;
+        } catch (e) {
+          intentFailed.count = unclassified;
+          intentFailed.lastError = e instanceof Error ? e.message : t.errorGeneric;
+          break;
+        }
+        await load();
+      }
+
       const relevanceFailed = { count: 0, lastError: undefined as string | undefined };
       let rated = 0;
       let unrated = relevanceMissing;
@@ -165,6 +197,7 @@ export function TopicGapsTab({
       await load();
       setProgress(null);
       setFailures(failed.research > 0 || failed.volume > 0 ? failed : null);
+      setIntentFailures(intentFailed.count > 0 ? intentFailed : null);
       setRelevanceFailures(relevanceFailed.count > 0 ? relevanceFailed : null);
     })();
   }, [data, editable, projectId, load, t.errorGeneric]);
@@ -182,6 +215,7 @@ export function TopicGapsTab({
       if (onlyOpen && g.occurrences.some((o) => o.editorialArticleId)) return false;
       if (relevanceFilter === "offtopic" && g.tier !== "offtopic") return false;
       if (relevanceFilter && relevanceFilter !== "offtopic" && (g.relevance === null || g.relevance < Number(relevanceFilter))) return false;
+      if (intentFilter && g.intent?.label !== intentFilter) return false;
       if (q) {
         const hay = [g.topic, ...g.occurrences.flatMap((o) => [o.url, o.focusKeyword, ...o.path])].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
@@ -193,9 +227,9 @@ export function TopicGapsTab({
     if (sort === "urls") return [...list].sort((a, b) => b.occurrences.length - a.occurrences.length || (b.topicSv ?? -1) - (a.topicSv ?? -1));
     if (sort === "topicSv") return [...list].sort((a, b) => (b.topicSv ?? -1) - (a.topicSv ?? -1) || b.clusterSv - a.clusterSv);
     return list;
-  }, [data, search, urlFilter, onlyOpen, relevanceFilter, sort]);
+  }, [data, search, urlFilter, onlyOpen, relevanceFilter, intentFilter, sort]);
 
-  useEffect(() => setPage(0), [search, urlFilter, onlyOpen, relevanceFilter, sort]);
+  useEffect(() => setPage(0), [search, urlFilter, onlyOpen, relevanceFilter, intentFilter, sort]);
 
   const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const occurrenceCount = filtered.reduce((sum, g) => sum + g.occurrences.length, 0);
@@ -212,7 +246,15 @@ export function TopicGapsTab({
   const [deleting, setDeleting] = useState(false);
   const checkedGaps = useMemo(() => (data?.gaps ?? []).filter((g) => checked.has(g.key)), [data, checked]);
   const allFilteredChecked = filtered.length > 0 && filtered.every((g) => checked.has(g.key));
-  const columnCount = editable ? 8 : 7;
+  const columnCount = editable ? 9 : 8;
+  const intentLabel = (label: string) => t.gapsTab.intent.labels[label] ?? label;
+  const intentTitle = (intent: NonNullable<ProjectTopicGap["intent"]>) =>
+    [
+      `${t.gapsTab.intent.probability}: ${Math.round(intent.probability * 100)} %`,
+      ...(intent.secondary.length > 0
+        ? [`${t.gapsTab.intent.secondary}: ${intent.secondary.map((s) => `${intentLabel(s.label)} (${Math.round(s.probability * 100)} %)`).join(", ")}`]
+        : []),
+    ].join("\n");
   const filteredOfftopic = filtered.filter((g) => g.tier === "offtopic");
 
   const setRowChecked = (key: string, value: boolean) =>
@@ -299,6 +341,7 @@ export function TopicGapsTab({
       t.gapsTab.relevance.column,
       t.gapsTab.relevance.tier,
       t.gapsTab.relevance.reason,
+      t.gapsTab.intent.column,
       t.gapsTab.topicSv,
       t.gapsTab.clusterSv,
       t.gapsTab.urlCount,
@@ -315,6 +358,7 @@ export function TopicGapsTab({
         g.relevance ?? "",
         g.tier ? t.gapsTab.relevance.tiers[g.tier] : "",
         g.relevanceReason ?? "",
+        g.intent ? intentLabel(g.intent.label) : "",
         g.topicSv ?? "",
         g.clusterSv,
         g.occurrences.length,
@@ -347,7 +391,7 @@ export function TopicGapsTab({
         name: "Topic Gaps",
         rows: rows.map((row) => Object.fromEntries(row.map((cell, i) => [`c${i}`, cell]))),
         headerOverrides: header,
-        columnWidths: [30, 40, 10, 14, 40, 12, 12, 10, 50, 28, 12, 40, 10],
+        columnWidths: [30, 40, 10, 14, 40, 16, 12, 12, 10, 50, 28, 12, 40, 10],
       },
     ]).catch((err) => setError(err instanceof Error ? err.message : String(err)));
   };
@@ -379,12 +423,16 @@ export function TopicGapsTab({
               ? t.gapsTab.researchRunning(progress.done, progress.total)
               : progress.phase === "volume"
                 ? t.gapsTab.volumeRunning(progress.done, progress.total)
-                : t.gapsTab.relevance.running(progress.done, progress.total)}
+                : progress.phase === "intent"
+                  ? t.gapsTab.intent.running(progress.done, progress.total)
+                  : t.gapsTab.relevance.running(progress.done, progress.total)}
           </span>
         </Notice>
       )}
       {failures && <Notice kind="warning">{t.gapsTab.fetchFailed(failures.research, failures.volume, failures.lastError)}</Notice>}
+      {intentFailures && <Notice kind="warning">{t.gapsTab.intent.failed(intentFailures.count, intentFailures.lastError)}</Notice>}
       {relevanceFailures && <Notice kind="warning">{t.gapsTab.relevance.failed(relevanceFailures.count, relevanceFailures.lastError)}</Notice>}
+      {!editable && data.intentMissing > 0 && <Notice kind="info">{t.gapsTab.intent.missingReadOnly(data.intentMissing)}</Notice>}
       {!editable && data.relevanceMissing > 0 && <Notice kind="info">{t.gapsTab.relevance.missingReadOnly(data.relevanceMissing)}</Notice>}
       {!editable && (data.unresearched.length > 0 || (data.topicSvMissing ?? 0) > 0) && (
         <Notice kind="info">{t.gapsTab.svMissingReadOnly(data.unresearched.length, data.topicSvMissing ?? 0)}</Notice>
@@ -421,6 +469,14 @@ export function TopicGapsTab({
               </option>
             ))}
             <option value="offtopic">{t.gapsTab.relevance.filterOfftopic}</option>
+          </select>
+          <select className={`${filterClass} max-w-[13rem]`} value={intentFilter} onChange={(e) => setIntentFilter(e.target.value)}>
+            <option value="">{t.gapsTab.intent.filterAll}</option>
+            {SEARCH_INTENTS.map((intent) => (
+              <option key={intent} value={intent}>
+                {intentLabel(intent)}
+              </option>
+            ))}
           </select>
           <select className={`${filterClass} max-w-[13rem]`} value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
             <option value="priority">{t.gapsTab.sortPriority}</option>
@@ -509,6 +565,9 @@ export function TopicGapsTab({
                 <th className="px-3 py-2 text-left font-medium whitespace-nowrap" title={t.gapsTab.relevance.columnHint}>
                   {t.gapsTab.relevance.column}
                 </th>
+                <th className="px-3 py-2 text-left font-medium whitespace-nowrap" title={t.gapsTab.intent.columnHint}>
+                  {t.gapsTab.intent.column}
+                </th>
                 <th className="px-3 py-2 text-right font-medium whitespace-nowrap" title={t.gapsTab.topicSvHint}>
                   {t.gapsTab.topicSv}
                 </th>
@@ -567,6 +626,20 @@ export function TopicGapsTab({
                           </span>
                         )}
                       </td>
+                      <td className="px-3 py-2">
+                        {g.intent === null ? (
+                          <span className="text-slate-300 dark:text-slate-600">–</span>
+                        ) : (
+                          <span
+                            className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium whitespace-nowrap ${
+                              INTENT_CLASS[g.intent.label] ?? "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                            }`}
+                            title={intentTitle(g.intent)}
+                          >
+                            {intentLabel(g.intent.label)}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-3 py-2 text-right tabular-nums font-medium text-slate-900 dark:text-white">
                         {g.topicSv === null ? <span className="text-slate-300 dark:text-slate-600">–</span> : formatNumber(g.topicSv, intlLocale)}
                       </td>
@@ -616,7 +689,7 @@ export function TopicGapsTab({
                     {isOpen && (
                       <tr className="bg-slate-50/60 dark:bg-slate-900/30">
                         {editable && <td />}
-                        <td colSpan={7} className="px-3 py-2 pl-8">
+                        <td colSpan={8} className="px-3 py-2 pl-8">
                           <ul className="space-y-1.5">
                             {g.occurrences.map((o) => (
                               <li key={`${o.gapId}-${o.index}`} className="text-xs text-slate-600 dark:text-slate-300">

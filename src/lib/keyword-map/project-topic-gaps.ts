@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { loadClusterVolumes } from "./keyword-research";
 import { loadKeywordVolumes, volumeLocale } from "./keyword-volume";
+import { loadSearchIntents } from "./search-intent";
 import { type ProjectTopicGap, type ProjectTopicGapsResponse, type TopicGapItem, combineRelevance, topicKey, topicPriority } from "./shared";
 import { buildCoreProfile, loadTopicRelevance } from "./topic-relevance";
 
@@ -70,10 +71,11 @@ export async function loadProjectTopicGaps(project: { id: string; countryCode: s
   const focusKeywords = [...new Set(open.flatMap((g) => g.occurrences.map((o) => o.focusKeyword.trim().toLowerCase())))];
   const locale = volumeLocale(project.countryCode, project.languageCode);
   const profile = await buildCoreProfile(project.id);
-  const [volumes, topicVolumes, relevance] = await Promise.all([
+  const [volumes, topicVolumes, relevance, intents] = await Promise.all([
     loadClusterVolumes(focusKeywords, project.countryCode, project.languageCode),
     locale ? loadKeywordVolumes(open.map((g) => g.key), locale) : Promise.resolve(new Map<string, number>()),
     loadTopicRelevance(project.id, profile.hash),
+    loadSearchIntents(open.map((g) => g.key), project.languageCode),
   ]);
 
   const sims = open.map((g) => relevance.get(g.key)?.similarity).filter((s): s is number => typeof s === "number");
@@ -97,6 +99,7 @@ export async function loadProjectTopicGaps(project: { id: string; countryCode: s
       tier: rel?.tier ?? null,
       relevanceReason: rel?.reason ?? null,
       similarity,
+      intent: intents.get(g.key) ?? null,
       priority: topicPriority(score, topicSv, occurrences.length),
     };
   });
@@ -115,5 +118,6 @@ export async function loadProjectTopicGaps(project: { id: string; countryCode: s
     unresearched: focusKeywords.filter((k) => !volumes.has(k)),
     topicSvMissing: locale ? gaps.filter((g) => g.topicSv === null).length : null,
     relevanceMissing: gaps.filter((g) => g.relevance === null).length,
+    intentMissing: gaps.filter((g) => g.intent === null).length,
   };
 }

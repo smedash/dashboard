@@ -117,7 +117,17 @@ export interface ProjectTopicGap {
   relevanceReason: string | null;
   /** Cosinus-Ähnlichkeit zwischen Topic und Kernthema-Profil */
   similarity: number | null;
+  /** Search Intent des Topic-Begriffs (DataForSEO Labs); null = noch nicht abgefragt */
+  intent: TopicSearchIntent | null;
   priority: number;
+}
+
+export const SEARCH_INTENTS = ["informational", "navigational", "commercial", "transactional"] as const;
+
+export interface TopicSearchIntent {
+  label: string;
+  probability: number;
+  secondary: { label: string; probability: number }[];
 }
 
 export const TOPIC_RELEVANCE_TIERS = ["core", "adjacent", "peripheral", "offtopic"] as const;
@@ -155,6 +165,8 @@ export interface ProjectTopicGapsResponse {
   topicSvMissing: number | null;
   /** Anzahl Topics ohne aktuelle Kernnähe-Bewertung */
   relevanceMissing: number;
+  /** Anzahl Topics ohne abgefragten Search Intent */
+  intentMissing: number;
 }
 
 export function topicKey(topic: string): string {
