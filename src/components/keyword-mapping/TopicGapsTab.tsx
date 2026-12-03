@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useMessages } from "@/i18n/I18nProvider";
 import { seoHelperKeywordMappingMessages } from "@/i18n/messages/seo-helper-keyword-mapping";
+import { downloadExcel } from "@/lib/excel-export";
 import type { ProjectTopicGap, ProjectTopicGapsResponse, TopicRelevanceTier } from "@/lib/keyword-map/shared";
 import { BrandExclusionButton } from "./BrandExclusionButton";
 import { TopicBlocklistButton } from "./TopicBlocklistButton";
@@ -289,7 +290,9 @@ export function TopicGapsTab({
       }
     );
 
-  const exportCsv = () => {
+  const exportFileBase = `topic-gaps-${projectName.replace(/[^\w-]+/g, "-").toLowerCase()}`;
+
+  const buildExportTable = () => {
     const header = [
       t.gapsTab.topic,
       t.gapsTab.path,
@@ -305,34 +308,48 @@ export function TopicGapsTab({
       t.gapsTab.reason,
       t.gapsTab.editorial,
     ];
-    const lines = filtered.flatMap((g) =>
-      g.occurrences.map((o) =>
-        [
-          g.topic,
-          o.path.join(" > "),
-          g.relevance === null ? "" : String(g.relevance),
-          g.tier ? t.gapsTab.relevance.tiers[g.tier] : "",
-          g.relevanceReason ?? "",
-          g.topicSv === null ? "" : String(g.topicSv),
-          String(g.clusterSv),
-          String(g.occurrences.length),
-          o.url,
-          o.focusKeyword,
-          o.focusClusterSv === null ? "" : String(o.focusClusterSv),
-          o.reason,
-          o.editorialArticleId ? "x" : "",
-        ]
-          .map(csvCell)
-          .join(";")
-      )
+    const rows: (string | number)[][] = filtered.flatMap((g) =>
+      g.occurrences.map((o) => [
+        g.topic,
+        o.path.join(" > "),
+        g.relevance ?? "",
+        g.tier ? t.gapsTab.relevance.tiers[g.tier] : "",
+        g.relevanceReason ?? "",
+        g.topicSv ?? "",
+        g.clusterSv,
+        g.occurrences.length,
+        o.url,
+        o.focusKeyword,
+        o.focusClusterSv ?? "",
+        o.reason,
+        o.editorialArticleId ? "x" : "",
+      ])
     );
+    return { header, rows };
+  };
+
+  const exportCsv = () => {
+    const { header, rows } = buildExportTable();
+    const lines = rows.map((row) => row.map((cell) => csvCell(String(cell))).join(";"));
     const blob = new Blob([`\uFEFF${[header.join(";"), ...lines].join("\n")}`], { type: "text/csv;charset=utf-8" });
     const href = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = href;
-    a.download = `topic-gaps-${projectName.replace(/[^\w-]+/g, "-").toLowerCase()}.csv`;
+    a.download = `${exportFileBase}.csv`;
     a.click();
     URL.revokeObjectURL(href);
+  };
+
+  const exportXlsx = () => {
+    const { header, rows } = buildExportTable();
+    downloadExcel(`${exportFileBase}.xlsx`, [
+      {
+        name: "Topic Gaps",
+        rows: rows.map((row) => Object.fromEntries(row.map((cell, i) => [`c${i}`, cell]))),
+        headerOverrides: header,
+        columnWidths: [30, 40, 10, 14, 40, 12, 12, 10, 50, 28, 12, 40, 10],
+      },
+    ]).catch((err) => setError(err instanceof Error ? err.message : String(err)));
   };
 
   if (!data) {
@@ -418,6 +435,9 @@ export function TopicGapsTab({
           </label>
           <button className={buttonSecondary} disabled={filtered.length === 0} onClick={exportCsv}>
             {t.gapsTab.exportCsv}
+          </button>
+          <button className={buttonSecondary} disabled={filtered.length === 0} onClick={exportXlsx}>
+            {t.gapsTab.exportXlsx}
           </button>
           {editable && (
             <>
