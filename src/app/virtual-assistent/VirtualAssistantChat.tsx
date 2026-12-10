@@ -125,8 +125,8 @@ export function VirtualAssistantChat() {
   };
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800">
+    <div className="flex h-dvh flex-col bg-slate-50 text-slate-900" style={{ colorScheme: "light" }}>
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
           <div className="rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 p-2 shadow-lg shadow-violet-500/25">
             <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,13 +139,13 @@ export function VirtualAssistantChat() {
             </svg>
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-semibold text-white">{t.title}</h1>
-            <p className="truncate text-sm text-slate-400">{t.subtitle}</p>
+            <h1 className="text-lg font-semibold text-slate-900">{t.title}</h1>
+            <p className="truncate text-sm text-slate-500">{t.subtitle}</p>
           </div>
           {messages.length > 0 && (
             <button
               onClick={reset}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 transition hover:bg-slate-800"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-100"
             >
               {t.newChat}
             </button>
@@ -157,16 +157,16 @@ export function VirtualAssistantChat() {
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center pt-16 text-center">
-              <h2 className="mb-2 text-xl font-semibold text-white">{t.welcomeTitle}</h2>
-              <p className="mb-8 max-w-lg text-slate-400">{t.welcomeText}</p>
+              <h2 className="mb-2 text-xl font-semibold text-slate-900">{t.welcomeTitle}</h2>
+              <p className="mb-8 max-w-lg text-slate-500">{t.welcomeText}</p>
               <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
                 {t.suggestedPrompts.map((prompt) => (
                   <button
                     key={prompt}
                     onClick={() => ask(prompt)}
-                    className="rounded-xl border border-slate-700 bg-slate-900 p-4 text-left text-sm text-slate-300 transition hover:border-violet-500/50 hover:bg-violet-900/20"
+                    className="rounded-xl border border-slate-200 bg-white p-4 text-left text-sm text-slate-700 shadow-sm transition hover:border-violet-300 hover:bg-violet-50"
                   >
-                    <span className="mr-2 text-violet-400">→</span>
+                    <span className="mr-2 text-violet-500">→</span>
                     {prompt}
                   </button>
                 ))}
@@ -184,13 +184,13 @@ export function VirtualAssistantChat() {
                 <div key={m.id} className="flex justify-start">
                   <div
                     className={`w-full max-w-[85%] rounded-2xl rounded-bl-md border px-4 py-3 ${
-                      m.error ? "border-red-500/40 bg-red-950/30" : "border-slate-700 bg-slate-900"
+                      m.error ? "border-red-200 bg-red-50" : "border-slate-200 bg-white shadow-sm"
                     }`}
                   >
                     {m.content ? (
                       <MessageContent content={m.content} sources={m.sources ?? []} />
                     ) : (
-                      <div className="flex items-center gap-3 text-sm text-slate-400">
+                      <div className="flex items-center gap-3 text-sm text-slate-500">
                         <span className="flex gap-1">
                           {[0, 150, 300].map((delay) => (
                             <span
@@ -215,7 +215,7 @@ export function VirtualAssistantChat() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-800">
+      <footer className="border-t border-slate-200 bg-white">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -232,14 +232,14 @@ export function VirtualAssistantChat() {
             rows={1}
             autoFocus
             maxLength={4000}
-            className="flex-1 resize-none rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="flex-1 resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500"
             style={{ minHeight: "48px", maxHeight: "160px" }}
           />
           {isLoading ? (
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className="rounded-xl border border-slate-600 px-5 py-3 font-medium text-slate-200 transition hover:bg-slate-800"
+              className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-medium text-slate-700 transition hover:bg-slate-100"
             >
               {t.stop}
             </button>
@@ -256,7 +256,7 @@ export function VirtualAssistantChat() {
             </button>
           )}
         </form>
-        <p className="mx-auto max-w-3xl px-4 py-3 text-center text-xs text-slate-500">{t.footer}</p>
+        <p className="mx-auto max-w-3xl px-4 py-3 text-center text-xs text-slate-400">{t.footer}</p>
       </footer>
     </div>
   );
@@ -265,10 +265,10 @@ export function VirtualAssistantChat() {
 function SourceList({ sources }: { sources: AssistantSource[] }) {
   const t = useMessages(virtualAssistantMessages);
   return (
-    <div className="mt-4 border-t border-slate-700 pt-3">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{t.sources}</p>
+    <div className="mt-4 border-t border-slate-200 pt-3">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{t.sources}</p>
       {sources.length === 0 ? (
-        <p className="text-xs text-slate-500">{t.noSources}</p>
+        <p className="text-xs text-slate-400">{t.noSources}</p>
       ) : (
         <ol className="space-y-1.5">
           {sources.map((s) => {
@@ -277,23 +277,23 @@ function SourceList({ sources }: { sources: AssistantSource[] }) {
               s.type === "content" ? t.sourceContent : s.approved ? t.sourceVaApproved : t.sourceVaDraft;
             const badgeClass =
               s.type === "content"
-                ? "bg-sky-500/15 text-sky-300"
+                ? "bg-sky-100 text-sky-700"
                 : s.approved
-                  ? "bg-emerald-500/15 text-emerald-300"
-                  : "bg-amber-500/15 text-amber-300";
+                  ? "bg-emerald-100 text-emerald-700"
+                  : "bg-amber-100 text-amber-800";
             return (
               <li key={s.index} id={`source-${s.index}`} className="flex items-start gap-2 text-xs">
-                <span className="mt-0.5 w-5 shrink-0 text-right font-mono text-slate-500">{s.index}</span>
+                <span className="mt-0.5 w-5 shrink-0 text-right font-mono text-slate-400">{s.index}</span>
                 <span className={`shrink-0 rounded px-1.5 py-0.5 ${badgeClass}`}>{badge}</span>
-                <span className="min-w-0 text-slate-300">
+                <span className="min-w-0 text-slate-700">
                   {href ? (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-violet-300 hover:underline">
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-violet-600 hover:underline">
                       {s.title}
                     </a>
                   ) : (
                     s.title
                   )}
-                  {s.heading && <span className="text-slate-500"> · {s.heading}</span>}
+                  {s.heading && <span className="text-slate-400"> · {s.heading}</span>}
                 </span>
               </li>
             );
@@ -322,7 +322,7 @@ function renderInline(text: string, sources: AssistantSource[], keyPrefix: strin
           target={href ? "_blank" : undefined}
           rel={href ? "noopener noreferrer" : undefined}
           title={source.title}
-          className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded bg-violet-500/20 px-1 align-super text-[10px] font-semibold text-violet-300 no-underline hover:bg-violet-500/40"
+          className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded bg-violet-100 px-1 align-super text-[10px] font-semibold text-violet-700 no-underline hover:bg-violet-200"
         >
           {source.index}
         </a>
@@ -334,20 +334,20 @@ function renderInline(text: string, sources: AssistantSource[], keyPrefix: strin
 
 function MessageContent({ content, sources }: { content: string; sources: AssistantSource[] }) {
   return (
-    <div className="space-y-2 text-sm leading-relaxed text-slate-100">
+    <div className="space-y-2 text-sm leading-relaxed text-slate-800">
       {content.split("\n").map((line, i) => {
         const key = String(i);
         const heading = line.match(/^#{1,4}\s+(.*)$/);
         if (heading) {
           return (
-            <h3 key={key} className="mt-3 font-semibold text-white">
+            <h3 key={key} className="mt-3 font-semibold text-slate-900">
               {renderInline(heading[1].replace(/\*\*/g, ""), sources, key)}
             </h3>
           );
         }
         if (line.startsWith(">")) {
           return (
-            <p key={key} className="border-l-2 border-violet-500/50 pl-3 text-slate-300">
+            <p key={key} className="border-l-2 border-violet-300 pl-3 text-slate-600">
               {renderInline(line.replace(/^>\s?/, ""), sources, key)}
             </p>
           );
