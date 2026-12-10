@@ -54,7 +54,7 @@ export default function KeywordMappingProjectsPage() {
       <PageHeader
         title={t.title}
         subtitle={t.subtitle}
-        backHref="/seo-helper"
+        backHref="/helper"
         actions={
           <>
             <BrandExclusionButton editable={editable} onSaved={setNotice} />
@@ -96,7 +96,7 @@ export default function KeywordMappingProjectsPage() {
             return (
               <Link
                 key={p.id}
-                href={`/seo-helper/keyword-mapping/${p.id}`}
+                href={`/helper/keyword-mapping/${p.id}`}
                 className="group bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 hover:shadow-lg hover:border-slate-300 dark:hover:border-slate-600 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -133,7 +133,7 @@ export default function KeywordMappingProjectsPage() {
           onCreated={(projectId, file) => {
             setShowCreate(false);
             if (file) setImportFor({ projectId, file });
-            else router.push(`/seo-helper/keyword-mapping/${projectId}`);
+            else router.push(`/helper/keyword-mapping/${projectId}`);
           }}
         />
       )}
@@ -142,8 +142,8 @@ export default function KeywordMappingProjectsPage() {
         <ImportDialog
           projectId={importFor.projectId}
           initialFile={importFor.file}
-          onClose={() => router.push(`/seo-helper/keyword-mapping/${importFor.projectId}`)}
-          onImported={() => router.push(`/seo-helper/keyword-mapping/${importFor.projectId}`)}
+          onClose={() => router.push(`/helper/keyword-mapping/${importFor.projectId}`)}
+          onImported={() => router.push(`/helper/keyword-mapping/${importFor.projectId}`)}
         />
       )}
     </div>

@@ -2,7 +2,7 @@ import { defineMessages } from "../config";
 
 export const seoHelperMessages = defineMessages({
   de: {
-    title: "SEO Helper",
+    title: "Helper",
     subtitle: "Praktische Tools für deinen SEO-Alltag",
     intro:
       "Hier findest du eine Sammlung von kleinen, aber mächtigen Tools, die dir bei täglichen SEO-Aufgaben helfen. Von der Titel-Optimierung bis zur Schema-Markup-Generierung – wähle einfach den passenden Helper aus.",
@@ -60,6 +60,11 @@ export const seoHelperMessages = defineMessages({
         description:
           "Generiere häufig gestellte Fragen (FAQs) basierend auf deinem Keyword für Content und Rich Snippets.",
       },
+      "va-gaps": {
+        title: "VA Gaps",
+        description:
+          "Virtual Assistant Gaps: Finde Fragen zu deinem Keyword, die dein Content noch nicht beantwortet.",
+      },
       "ai-summarizer": {
         title: "AI Summarizer",
         description:
@@ -68,7 +73,7 @@ export const seoHelperMessages = defineMessages({
     } as Record<string, { title: string; description: string }>,
   },
   en: {
-    title: "SEO Helper",
+    title: "Helper",
     subtitle: "Practical tools for your everyday SEO work",
     intro:
       "Here you'll find a collection of small but powerful tools that help you with daily SEO tasks. From title optimization to schema markup generation – just pick the right helper.",
@@ -125,6 +130,11 @@ export const seoHelperMessages = defineMessages({
         title: "FAQ Generator",
         description:
           "Generate frequently asked questions (FAQs) based on your keyword for content and rich snippets.",
+      },
+      "va-gaps": {
+        title: "VA Gaps",
+        description:
+          "Virtual Assistant Gaps: find questions about your keyword that your content doesn't answer yet.",
       },
       "ai-summarizer": {
         title: "AI Summarizer",

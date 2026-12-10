@@ -469,7 +469,7 @@ export default function KeywordMappingProjectPage() {
       <PageHeader
         title={project.name}
         subtitle={`${t.title}${project.category ? ` · ${project.category}` : ""} · ${project.countryCode.toUpperCase()}/${project.languageCode}`}
-        backHref="/seo-helper/keyword-mapping"
+        backHref="/helper/keyword-mapping"
         actions={
           <>
             {editable && (
@@ -946,7 +946,7 @@ export default function KeywordMappingProjectPage() {
             setShowSettings(false);
             void load();
           }}
-          onDeleted={() => router.push("/seo-helper/keyword-mapping")}
+          onDeleted={() => router.push("/helper/keyword-mapping")}
         />
       )}
 

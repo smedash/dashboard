@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/seo-helper", destination: "/helper", permanent: true },
+      { source: "/seo-helper/:path*", destination: "/helper/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
