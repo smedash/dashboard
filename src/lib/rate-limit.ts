@@ -104,6 +104,12 @@ export const aiRateLimiter = createRateLimiter("ai", {
   windowSeconds: 60,
 });
 
+/** Chat: 20 messages per minute — for conversational AI endpoints */
+export const chatRateLimiter = createRateLimiter("chat", {
+  maxRequests: 20,
+  windowSeconds: 60,
+});
+
 /** Medium: 20 requests per minute — for external API calls */
 export const apiRateLimiter = createRateLimiter("api", {
   maxRequests: 20,
