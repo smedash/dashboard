@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useMessages } from "@/i18n/I18nProvider";
 import { seoHelperFaqGeneratorMessages } from "@/i18n/messages/seo-helper-faq-generator";
@@ -33,6 +33,14 @@ interface CoverageScope {
   titleFilter: string;
   pagesMatched: number;
   pagesScanned: number;
+}
+
+interface UrlOverviewRow {
+  inventoryId: string;
+  url: string;
+  title: string | null;
+  answered: string[];
+  partial: string[];
 }
 
 interface CheckSummary {
@@ -125,6 +133,23 @@ export default function FAQGeneratorPage() {
   };
 
   const checkInput = checkMode === "site" ? titleFilter : checkUrl;
+
+  const urlOverview = useMemo(() => {
+    const byUrl = new Map<string, UrlOverviewRow>();
+    for (const result of checkResults) {
+      for (const m of result.matches ?? []) {
+        const row = byUrl.get(m.inventoryId) ?? { inventoryId: m.inventoryId, url: m.url, title: m.title, answered: [], partial: [] };
+        (m.status === "answered" ? row.answered : row.partial).push(result.question);
+        byUrl.set(m.inventoryId, row);
+      }
+    }
+    return [...byUrl.values()].sort(
+      (a, b) =>
+        b.answered.length - a.answered.length ||
+        b.partial.length - a.partial.length ||
+        a.url.localeCompare(b.url)
+    );
+  }, [checkResults]);
 
   const handleCheck = async () => {
     if (!checkInput.trim() || faqs.length === 0) return;
@@ -520,7 +545,97 @@ export default function FAQGeneratorPage() {
                 </div>
               </div>
 
+              {/* URL Overview (Content-Mapping) */}
+              {coverageScope && urlOverview.length > 0 && (
+                <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                  <div className="px-6 pt-5 pb-3">
+                    <h3 className="font-semibold text-slate-900 dark:text-white">{t.overview.title}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.overview.description}</p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-y border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/40 text-left text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                          <th className="px-6 py-2 font-medium">{t.overview.url}</th>
+                          <th className="px-3 py-2 font-medium text-right w-28">{t.status.found}</th>
+                          <th className="px-3 py-2 font-medium text-right w-28">{t.status.partial}</th>
+                          <th className="px-6 py-2 font-medium text-right w-24">{t.overview.total}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                        {urlOverview.map((row) => (
+                          <tr key={row.inventoryId} className="align-top">
+                            <td className="px-6 py-3">
+                              <a
+                                href={row.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-teal-700 dark:text-teal-300 hover:underline"
+                              >
+                                {row.title || row.url}
+                              </a>
+                              {row.title && (
+                                <div className="text-xs text-slate-500 dark:text-slate-400 break-all">{row.url}</div>
+                              )}
+                              <details className="mt-1">
+                                <summary className="cursor-pointer text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 select-none">
+                                  {t.overview.showQuestions}
+                                </summary>
+                                <ul className="mt-2 space-y-1">
+                                  {row.answered.map((q) => (
+                                    <li key={`a-${q}`} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
+                                      <span className={`flex-shrink-0 px-1.5 py-0.5 rounded font-medium ${getStatusColor("found")}`}>
+                                        {t.status.found}
+                                      </span>
+                                      {q}
+                                    </li>
+                                  ))}
+                                  {row.partial.map((q) => (
+                                    <li key={`p-${q}`} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
+                                      <span className={`flex-shrink-0 px-1.5 py-0.5 rounded font-medium ${getStatusColor("partial")}`}>
+                                        {t.status.partial}
+                                      </span>
+                                      {q}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </details>
+                            </td>
+                            <td className="px-3 py-3 text-right tabular-nums font-semibold text-green-600 dark:text-green-400">
+                              {row.answered.length || "–"}
+                            </td>
+                            <td className="px-3 py-3 text-right tabular-nums font-semibold text-amber-600 dark:text-amber-400">
+                              {row.partial.length || "–"}
+                            </td>
+                            <td className="px-6 py-3 text-right tabular-nums font-semibold text-slate-900 dark:text-white">
+                              {row.answered.length + row.partial.length}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr className="border-t-2 border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/40 font-semibold">
+                          <td className="px-6 py-3 text-slate-900 dark:text-white">{t.overview.totals(urlOverview.length)}</td>
+                          <td className="px-3 py-3 text-right tabular-nums text-green-600 dark:text-green-400">
+                            {urlOverview.reduce((sum, r) => sum + r.answered.length, 0)}
+                          </td>
+                          <td className="px-3 py-3 text-right tabular-nums text-amber-600 dark:text-amber-400">
+                            {urlOverview.reduce((sum, r) => sum + r.partial.length, 0)}
+                          </td>
+                          <td className="px-6 py-3 text-right tabular-nums text-slate-900 dark:text-white">
+                            {urlOverview.reduce((sum, r) => sum + r.answered.length + r.partial.length, 0)}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              )}
+
               {/* Detailed Results */}
+              {coverageScope && (
+                <h3 className="font-semibold text-slate-900 dark:text-white pt-2">{t.overview.perQuestion}</h3>
+              )}
               <div className="space-y-3">
                 {checkResults.map((result, index) => (
                   <div 

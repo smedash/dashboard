@@ -55,6 +55,15 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
       titleFilterLabel: "Title enthält",
       titleFilterPlaceholder: "z.B. Hypothek",
     },
+    overview: {
+      title: "URLs mit Antworten",
+      description: "Seiten, auf denen mindestens eine der Fragen ganz oder teilweise beantwortet wird.",
+      url: "URL",
+      total: "Gesamt",
+      totals: (n: number) => `Summe (${n} ${n === 1 ? "URL" : "URLs"})`,
+      showQuestions: "Fragen anzeigen",
+      perQuestion: "Ergebnis je Frage",
+    },
     result: {
       title: "Ergebnis der Prüfung",
       sourceLive: "Geprüft gegen live geladenen Content",
@@ -166,6 +175,15 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
         "Searches all crawled pages whose title contains every term of the filter and shows where each question is answered.",
       titleFilterLabel: "Title contains",
       titleFilterPlaceholder: "e.g. mortgage",
+    },
+    overview: {
+      title: "URLs with answers",
+      description: "Pages on which at least one of the questions is fully or partially answered.",
+      url: "URL",
+      total: "Total",
+      totals: (n: number) => `Total (${n} ${n === 1 ? "URL" : "URLs"})`,
+      showQuestions: "Show questions",
+      perQuestion: "Result per question",
     },
     result: {
       title: "Check result",
