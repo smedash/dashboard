@@ -110,7 +110,7 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
     },
     empty: {
       title: "FAQs generieren",
-      text: "Gib ein Keyword oder Thema ein, um 10 häufig gestellte Fragen zu generieren. Die Fragen werden nach Suchintention kategorisiert.",
+      text: "Gib ein Keyword oder Thema ein, um 20 häufig gestellte Fragen zu generieren. Die Fragen werden nach Suchintention kategorisiert.",
     },
   },
   en: {
@@ -222,7 +222,7 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
     },
     empty: {
       title: "Generate FAQs",
-      text: "Enter a keyword or topic to generate 10 frequently asked questions. The questions are categorized by search intent.",
+      text: "Enter a keyword or topic to generate 20 frequently asked questions. The questions are categorized by search intent.",
     },
   },
 });

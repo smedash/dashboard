@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { keyword, language = "de", count = 10 } = await request.json();
+    const { keyword, language = "de", count = 20 } = await request.json();
 
     if (!keyword || typeof keyword !== "string") {
       return NextResponse.json(
@@ -73,7 +73,7 @@ Nur das JSON-Array, keine zusätzlichen Erklärungen.`
         }
       ],
       temperature: 0.8,
-      max_tokens: 2000,
+      max_tokens: 3000,
     });
 
     const content = completion.choices[0]?.message?.content || "[]";
@@ -101,7 +101,7 @@ Nur das JSON-Array, keine zusätzlichen Erklärungen.`
     
     // Return pattern-based FAQs as fallback
     try {
-      const { keyword, count = 10 } = await request.json();
+      const { keyword, count = 20 } = await request.json();
       const faqs = generatePatternBasedFAQs(keyword || "Thema", count);
       return NextResponse.json({ faqs, source: "pattern" });
     } catch {

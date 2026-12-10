@@ -91,7 +91,7 @@ export default function FAQGeneratorPage() {
       const response = await fetch("/api/seo-helper/generate-faqs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keyword: keyword.trim(), count: 10 }),
+        body: JSON.stringify({ keyword: keyword.trim(), count: 20 }),
       });
 
       const data = await response.json();

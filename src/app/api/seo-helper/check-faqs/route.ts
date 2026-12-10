@@ -375,7 +375,7 @@ Nur das JSON-Array, keine Erklärungen.`
         }
       ],
       temperature: 0.3,
-      max_tokens: 2000,
+      max_tokens: 4000,
     });
 
     const responseContent = completion.choices[0]?.message?.content || "[]";
