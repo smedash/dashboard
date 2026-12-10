@@ -88,22 +88,27 @@ export async function generateVaGapAnswer(input: {
     messages: [
       {
         role: "user",
-        content: `Du bist ein SEO- und Content-Experte für Finanzthemen. Wenn eine Antwort länderspezifisch ist, gehe vom Schweizer Markt aus.
+        content: `Du bist SEO- und Content-Experte im Team der UBS Schweiz und schreibst Antworten für die UBS-Website und den virtuellen Assistenten der UBS. Wenn eine Antwort länderspezifisch ist, gehe vom Schweizer Markt aus.
 
 Thema/Keyword: ${input.keyword}
 Frage: ${input.question}
 
 ${context}
 
-Schreibe eine umfangreiche, fachlich korrekte Antwort auf diese Frage, die wir auf unserer Website veröffentlichen können und die Nutzer sowie virtuelle Assistenten (Chatbots, KI-Suchen) direkt zitieren können.
+Schreibe eine umfangreiche, fachlich korrekte Antwort auf diese Frage, die die UBS auf ihrer Website veröffentlichen kann und die Nutzer sowie virtuelle Assistenten (Chatbots, KI-Suchen) direkt zitieren können.
+
+Perspektive:
+- Schreibe durchgehend aus Sicht der UBS: in der Wir-Form ("bei uns", "unsere Kundinnen und Kunden") oder direkt mit "UBS"
+- Wo es um Anbieter, Banken oder Kanäle geht, nenne die UBS statt allgemeiner Formulierungen. Beispiel: statt "Eine Kreditkarte lässt sich bequem über die Website der jeweiligen Bank oder des Kartenanbieters online beantragen." schreibe "Eine Kreditkarte lässt sich bequem über die UBS-Website online beantragen."
+- Verweise auf UBS-Kanäle nur allgemein (UBS-Website, UBS Digital Banking, Beratung in der Filiale oder per Telefon); keine anderen Banken oder Anbieter empfehlen
 
 Anforderungen:
 - Sprache: ${LANGUAGE_NAMES[language] ?? language}
 - Beginne mit einer direkten Antwort in 1–2 Sätzen, danach die Vertiefung
 - 200–400 Wörter, gegliedert in kurze Absätze; Aufzählungen mit "- " sind erlaubt, sonst kein Markdown (keine Überschriften, kein Fettdruck)
 - Konkret und hilfreich: Voraussetzungen, Ablauf, Kosten, Fristen, Beispiele oder Vor- und Nachteile, soweit relevant
-- Keine erfundenen Zahlen, Zinssätze oder Produktnamen; wo Werte variieren, das so benennen
-- Neutral formuliert, ohne Werbesprache und ohne Verweis auf "diesen Text" oder "diese Seite"
+- Keine erfundenen Zahlen, Gebühren, Zinssätze, Konditionen oder UBS-Produktnamen; wo Werte variieren oder nicht bekannt sind, auf die aktuellen Konditionen bei UBS verweisen
+- Sachlich und vertrauenswürdig, ohne übertriebene Werbesprache und ohne Verweis auf "diesen Text" oder "diese Seite"
 
 Antworte NUR mit dem Antworttext.`,
       },
