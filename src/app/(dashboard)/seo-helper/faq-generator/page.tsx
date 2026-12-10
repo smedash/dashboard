@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useMessages } from "@/i18n/I18nProvider";
 import { seoHelperFaqGeneratorMessages } from "@/i18n/messages/seo-helper-faq-generator";
+import { FaqCoverageCharts } from "@/components/seo-helper/FaqCoverageCharts";
 
 interface FAQ {
   question: string;
@@ -150,6 +151,20 @@ export default function FAQGeneratorPage() {
         a.url.localeCompare(b.url)
     );
   }, [checkResults]);
+
+  const chartUrls = useMemo(
+    () =>
+      urlOverview.map((row) => ({
+        inventoryId: row.inventoryId,
+        url: row.url,
+        title: row.title,
+        answered: row.answered.length,
+        partial: row.partial.length,
+      })),
+    [urlOverview]
+  );
+
+  const intentByQuestion = useMemo(() => new Map(faqs.map((f) => [f.question, f.searchIntent])), [faqs]);
 
   const handleCheck = async () => {
     if (!checkInput.trim() || faqs.length === 0) return;
@@ -483,6 +498,7 @@ export default function FAQGeneratorPage() {
           {/* Check Results */}
           {checkSummary && (
             <div className="space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Summary */}
               <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6">
                 <div className="mb-4">
@@ -543,6 +559,13 @@ export default function FAQGeneratorPage() {
                     <div className="text-xs text-red-700 dark:text-red-300">{t.status.missing}</div>
                   </div>
                 </div>
+              </div>
+
+              <FaqCoverageCharts
+                results={checkResults}
+                intentByQuestion={intentByQuestion}
+                urls={coverageScope ? chartUrls : undefined}
+              />
               </div>
 
               {/* URL Overview (Content-Mapping) */}

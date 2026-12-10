@@ -55,6 +55,10 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
       titleFilterLabel: "Title enthält",
       titleFilterPlaceholder: "z.B. Hypothek",
     },
+    charts: {
+      title: "Auswertung",
+      views: { status: "Status", intent: "Suchintention", urls: "Top-URLs" },
+    },
     overview: {
       title: "URLs mit Antworten",
       description: "Seiten, auf denen mindestens eine der Fragen ganz oder teilweise beantwortet wird.",
@@ -175,6 +179,10 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
         "Searches all crawled pages whose title contains every term of the filter and shows where each question is answered.",
       titleFilterLabel: "Title contains",
       titleFilterPlaceholder: "e.g. mortgage",
+    },
+    charts: {
+      title: "Analysis",
+      views: { status: "Status", intent: "Search intent", urls: "Top URLs" },
     },
     overview: {
       title: "URLs with answers",
