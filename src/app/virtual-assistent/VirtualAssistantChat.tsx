@@ -126,18 +126,18 @@ export function VirtualAssistantChat() {
   };
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-50 text-slate-900" style={{ colorScheme: "light" }}>
+    <div className="flex h-full flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
-          <Image src="/UBS_Logo_SVG.svg.webp" alt="UBS" width={1280} height={464} priority className="h-8 w-auto" />
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+          <Image src="/UBS_Logo_SVG.svg.webp" alt="UBS" width={1280} height={464} priority className="h-6 w-auto" />
           <div className="min-w-0 flex-1 border-l border-slate-200 pl-3">
-            <h1 className="text-lg font-semibold text-slate-900">{t.title}</h1>
-            <p className="truncate text-sm text-slate-500">{t.subtitle}</p>
+            <h1 className="text-base font-semibold leading-tight text-slate-900">{t.title}</h1>
+            <p className="truncate text-xs text-slate-500">{t.subtitle}</p>
           </div>
           {messages.length > 0 && (
             <button
               onClick={reset}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-100"
+              className="shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 transition hover:bg-slate-100"
             >
               {t.newChat}
             </button>
@@ -146,17 +146,17 @@ export function VirtualAssistantChat() {
       </header>
 
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl space-y-6 px-4 py-6">
+        <div className="mx-auto max-w-3xl space-y-5 px-4 py-5">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center pt-16 text-center">
-              <h2 className="mb-2 text-xl font-semibold text-slate-900">{t.welcomeTitle}</h2>
-              <p className="mb-8 max-w-lg text-slate-500">{t.welcomeText}</p>
-              <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex flex-col items-center pt-6 text-center">
+              <h2 className="mb-2 text-lg font-semibold text-slate-900">{t.welcomeTitle}</h2>
+              <p className="mb-6 max-w-lg text-sm text-slate-500">{t.welcomeText}</p>
+              <div className="grid w-full grid-cols-1 gap-2.5">
                 {t.suggestedPrompts.map((prompt) => (
                   <button
                     key={prompt}
                     onClick={() => ask(prompt)}
-                    className="rounded-xl border border-slate-200 bg-white p-4 text-left text-sm text-slate-700 shadow-sm transition hover:border-violet-300 hover:bg-violet-50"
+                    className="rounded-xl border border-slate-200 bg-white p-3 text-left text-sm text-slate-700 shadow-sm transition hover:border-violet-300 hover:bg-violet-50"
                   >
                     <span className="mr-2 text-violet-500">→</span>
                     {prompt}
@@ -168,14 +168,14 @@ export function VirtualAssistantChat() {
             messages.map((m) =>
               m.role === "user" ? (
                 <div key={m.id} className="flex justify-end">
-                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-gradient-to-br from-violet-500 to-purple-600 px-4 py-3 text-white">
+                  <p className="max-w-[85%] whitespace-pre-wrap text-sm rounded-2xl rounded-br-md bg-gradient-to-br from-violet-500 to-purple-600 px-4 py-3 text-white">
                     {m.content}
                   </p>
                 </div>
               ) : (
                 <div key={m.id} className="flex justify-start">
                   <div
-                    className={`w-full max-w-[85%] rounded-2xl rounded-bl-md border px-4 py-3 ${
+                    className={`w-full max-w-[92%] rounded-2xl rounded-bl-md border px-4 py-3 ${
                       m.error ? "border-red-200 bg-red-50" : "border-slate-200 bg-white shadow-sm"
                     }`}
                   >
@@ -213,7 +213,7 @@ export function VirtualAssistantChat() {
             e.preventDefault();
             ask(input);
           }}
-          className="mx-auto flex max-w-3xl gap-3 px-4 pt-4"
+          className="mx-auto flex max-w-3xl gap-2 p-3"
         >
           <textarea
             ref={inputRef}
@@ -224,14 +224,14 @@ export function VirtualAssistantChat() {
             rows={1}
             autoFocus
             maxLength={4000}
-            className="flex-1 resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500"
             style={{ minHeight: "48px", maxHeight: "160px" }}
           />
           {isLoading ? (
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-medium text-slate-700 transition hover:bg-slate-100"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
             >
               {t.stop}
             </button>
@@ -240,7 +240,7 @@ export function VirtualAssistantChat() {
               type="submit"
               disabled={!input.trim()}
               aria-label={t.send}
-              className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 px-5 py-3 font-medium text-white shadow-lg shadow-violet-500/25 transition disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 px-4 py-3 font-medium text-white shadow-lg shadow-violet-500/25 transition disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -248,7 +248,6 @@ export function VirtualAssistantChat() {
             </button>
           )}
         </form>
-        <p className="mx-auto max-w-3xl px-4 py-3 text-center text-xs text-slate-400">{t.footer}</p>
       </footer>
     </div>
   );
