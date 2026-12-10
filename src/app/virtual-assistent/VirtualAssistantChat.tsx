@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useMessages } from "@/i18n/I18nProvider";
 import { virtualAssistantMessages } from "@/i18n/messages/virtual-assistant";
 import type { AssistantSource } from "@/lib/virtual-assistant";
@@ -128,17 +129,8 @@ export function VirtualAssistantChat() {
     <div className="flex h-dvh flex-col bg-slate-50 text-slate-900" style={{ colorScheme: "light" }}>
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
-          <div className="rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 p-2 shadow-lg shadow-violet-500/25">
-            <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"
-              />
-            </svg>
-          </div>
-          <div className="min-w-0 flex-1">
+          <Image src="/UBS_Logo_SVG.svg.webp" alt="UBS" width={1280} height={464} priority className="h-8 w-auto" />
+          <div className="min-w-0 flex-1 border-l border-slate-200 pl-3">
             <h1 className="text-lg font-semibold text-slate-900">{t.title}</h1>
             <p className="truncate text-sm text-slate-500">{t.subtitle}</p>
           </div>
