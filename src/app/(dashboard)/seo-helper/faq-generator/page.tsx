@@ -17,6 +17,22 @@ interface FAQCheckResult {
   matchType: "exact" | "similar" | "semantic" | "none";
   evidence?: string;
   confidence: number;
+  matches?: CoverageMatch[];
+}
+
+interface CoverageMatch {
+  inventoryId: string;
+  url: string;
+  title: string | null;
+  heading: string | null;
+  status: "answered" | "partial";
+  similarity: number;
+}
+
+interface CoverageScope {
+  titleFilter: string;
+  pagesMatched: number;
+  pagesScanned: number;
 }
 
 interface CheckSummary {
@@ -27,10 +43,10 @@ interface CheckSummary {
   coverage: number;
 }
 
-type CheckSourceType = "live" | "mapping";
+type CheckMode = "live" | "mapping" | "site";
 
 interface ContentSource {
-  type: CheckSourceType;
+  type: "live" | "mapping";
   url: string;
   title: string | null;
   crawledAt: string | null;
@@ -49,8 +65,11 @@ export default function FAQGeneratorPage() {
 
   // URL Check State
   const [checkUrl, setCheckUrl] = useState("");
-  const [checkSource, setCheckSource] = useState<CheckSourceType>("live");
+  const [checkMode, setCheckMode] = useState<CheckMode>("live");
   const [contentSource, setContentSource] = useState<ContentSource | null>(null);
+  const [faqKeyword, setFaqKeyword] = useState("");
+  const [titleFilter, setTitleFilter] = useState("");
+  const [coverageScope, setCoverageScope] = useState<CoverageScope | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [checkError, setCheckError] = useState("");
   const [checkResults, setCheckResults] = useState<FAQCheckResult[]>([]);
@@ -83,6 +102,8 @@ export default function FAQGeneratorPage() {
 
       setFaqs(data.faqs);
       setSource(data.source);
+      setFaqKeyword(keyword.trim());
+      setTitleFilter(keyword.trim());
     } catch (err) {
       setError(err instanceof Error ? err.message : t.errors.unknown);
     } finally {
@@ -103,21 +124,31 @@ export default function FAQGeneratorPage() {
     setTimeout(() => setCopiedAll(false), 2000);
   };
 
-  const handleCheckUrl = async () => {
-    if (!checkUrl.trim() || faqs.length === 0) return;
+  const checkInput = checkMode === "site" ? titleFilter : checkUrl;
+
+  const handleCheck = async () => {
+    if (!checkInput.trim() || faqs.length === 0) return;
 
     setIsChecking(true);
     setCheckError("");
     setCheckResults([]);
     setCheckSummary(null);
     setContentSource(null);
+    setCoverageScope(null);
 
     try {
-      const response = await fetch("/api/seo-helper/check-faqs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: checkUrl.trim(), faqs, source: checkSource }),
-      });
+      const response =
+        checkMode === "site"
+          ? await fetch("/api/seo-helper/faq-coverage", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ keyword: faqKeyword, titleFilter: titleFilter.trim(), faqs }),
+            })
+          : await fetch("/api/seo-helper/check-faqs", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ url: checkUrl.trim(), faqs, source: checkMode }),
+            });
 
       const data = await response.json();
 
@@ -128,6 +159,7 @@ export default function FAQGeneratorPage() {
       setCheckResults(data.results);
       setCheckSummary(data.summary);
       setContentSource(data.contentSource ?? null);
+      setCoverageScope(data.scope ?? null);
     } catch (err) {
       setCheckError(err instanceof Error ? err.message : t.errors.unknown);
     } finally {
@@ -345,26 +377,26 @@ export default function FAQGeneratorPage() {
                 aria-label={t.check.sourceLabel}
                 className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-700"
               >
-                {(["live", "mapping"] as const).map((value) => (
+                {(["live", "mapping", "site"] as const).map((value) => (
                   <button
                     key={value}
                     type="button"
                     role="radio"
-                    aria-checked={checkSource === value}
-                    onClick={() => setCheckSource(value)}
+                    aria-checked={checkMode === value}
+                    onClick={() => setCheckMode(value)}
                     className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      checkSource === value
+                      checkMode === value
                         ? "bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm"
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    {value === "live" ? t.check.sourceLive : t.check.sourceMapping}
+                    {value === "live" ? t.check.sourceLive : value === "mapping" ? t.check.sourceMapping : t.check.sourceSite}
                   </button>
                 ))}
               </div>
-              {checkSource === "mapping" && (
+              {checkMode !== "live" && (
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {t.check.sourceMappingHint}{" "}
+                  {checkMode === "mapping" ? t.check.sourceMappingHint : t.check.sourceSiteHint}{" "}
                   <Link href="/seo-helper/content-mapping" className="text-teal-600 dark:text-teal-400 hover:underline">
                     {t.check.openMapping}
                   </Link>
@@ -372,18 +404,29 @@ export default function FAQGeneratorPage() {
               )}
             </div>
 
+            {checkMode === "site" && (
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                {t.check.titleFilterLabel}
+              </label>
+            )}
             <div className="flex gap-3">
               <input
-                type={checkSource === "mapping" ? "text" : "url"}
-                value={checkUrl}
-                onChange={(e) => setCheckUrl(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleCheckUrl()}
-                placeholder={checkSource === "mapping" ? t.check.mappingPlaceholder : t.check.urlPlaceholder}
+                type={checkMode === "live" ? "url" : "text"}
+                value={checkInput}
+                onChange={(e) => (checkMode === "site" ? setTitleFilter(e.target.value) : setCheckUrl(e.target.value))}
+                onKeyDown={(e) => e.key === "Enter" && handleCheck()}
+                placeholder={
+                  checkMode === "site"
+                    ? t.check.titleFilterPlaceholder
+                    : checkMode === "mapping"
+                    ? t.check.mappingPlaceholder
+                    : t.check.urlPlaceholder
+                }
                 className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
               <button
-                onClick={handleCheckUrl}
-                disabled={!checkUrl.trim() || isChecking}
+                onClick={handleCheck}
+                disabled={!checkInput.trim() || isChecking}
                 className="px-6 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-medium shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2"
               >
                 {isChecking ? (
@@ -429,6 +472,11 @@ export default function FAQGeneratorPage() {
                       {" · "}
                       {contentSource.title ? `${contentSource.title} – ` : ""}
                       {contentSource.url}
+                    </p>
+                  )}
+                  {coverageScope && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      {t.result.sourceSite(coverageScope.titleFilter, coverageScope.pagesScanned, coverageScope.pagesMatched)}
                     </p>
                   )}
                 </div>
@@ -520,15 +568,53 @@ export default function FAQGeneratorPage() {
                               {getMatchTypeLabel(result.matchType)}
                             </span>
                           )}
-                          <span className="text-xs text-slate-500">
-                            {t.result.confidence(result.confidence)}
-                          </span>
+                          {!result.matches && (
+                            <span className="text-xs text-slate-500">
+                              {t.result.confidence(result.confidence)}
+                            </span>
+                          )}
                         </div>
                         {result.evidence && (
                           <div className="mt-2 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
                             <p className="text-xs text-slate-600 dark:text-slate-400 italic">
                               &quot;{result.evidence}&quot;
                             </p>
+                          </div>
+                        )}
+                        {result.matches && result.matches.length > 0 && (
+                          <div className="mt-3">
+                            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                              {t.result.foundOn(result.matches.length)}
+                            </p>
+                            <ul className="space-y-1">
+                              {result.matches.map((m) => (
+                                <li key={m.inventoryId} className="flex items-start gap-2 text-xs">
+                                  <span
+                                    className={`flex-shrink-0 px-1.5 py-0.5 rounded font-medium ${
+                                      m.status === "answered" ? getStatusColor("found") : getStatusColor("partial")
+                                    }`}
+                                  >
+                                    {m.status === "answered" ? t.status.found : t.status.partial}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <a
+                                      href={m.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-teal-700 dark:text-teal-300 hover:underline break-all"
+                                    >
+                                      {m.title || m.url}
+                                    </a>
+                                    <span className="text-slate-500 dark:text-slate-400">
+                                      {" · "}
+                                      {m.heading ?? t.result.intro}
+                                      {" · "}
+                                      {t.result.similarity(Math.round(m.similarity * 100))}
+                                    </span>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
                           </div>
                         )}
                       </div>
@@ -577,14 +663,18 @@ export default function FAQGeneratorPage() {
                           const missingQuestions = checkResults.filter(r => r.status === "missing");
                           const partialQuestions = checkResults.filter(r => r.status === "partial");
                           
-                          const taskText = `${t.task.title(keyword)}
-URL: ${contentSource?.url ?? checkUrl}
+                          const scopeLine = coverageScope
+                            ? t.result.sourceSite(coverageScope.titleFilter, coverageScope.pagesScanned, coverageScope.pagesMatched)
+                            : `URL: ${contentSource?.url ?? checkUrl}`;
+                          const taskText = `${t.task.title(faqKeyword || keyword)}
+${scopeLine}
 
 ${missingQuestions.length > 0 ? `${t.task.missingAnswers(missingQuestions.length)}
 ${missingQuestions.map((q, i) => `${i + 1}. ${q.question}`).join("\n")}` : ""}
 
 ${partialQuestions.length > 0 ? `${t.task.incompleteAnswers(partialQuestions.length)}
-${partialQuestions.map((q, i) => `${i + 1}. ${q.question}
+${partialQuestions.map((q, i) => `${i + 1}. ${q.question}${q.matches?.[0] ? `
+   URL: ${q.matches[0].url}` : ""}
    → ${q.evidence || t.task.extendAnswer}`).join("\n")}` : ""}
 
 ${t.task.recommendation} ${checkSummary.coverage >= 40 

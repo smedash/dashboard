@@ -49,10 +49,22 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
       sourceMappingHint:
         "Der Content wird nicht neu geladen, sondern aus dem Content-Mapping gelesen (Stand des letzten Crawls).",
       openMapping: "Zum Content-Mapping →",
+      sourceSite: "Gesamtes Content-Mapping",
+      sourceSiteHint:
+        "Durchsucht alle gecrawlten Seiten, deren Title alle Begriffe des Filters enthält, und zeigt pro Frage, wo sie beantwortet wird.",
+      titleFilterLabel: "Title enthält",
+      titleFilterPlaceholder: "z.B. Hypothek",
     },
     result: {
       title: "Ergebnis der Prüfung",
       sourceLive: "Geprüft gegen live geladenen Content",
+      sourceSite: (filter: string, scanned: number, matched: number) =>
+        scanned < matched
+          ? `Content-Mapping: ${scanned} von ${matched} Seiten mit „${filter}“ im Title (meiste Impressionen zuerst)`
+          : `Content-Mapping: ${scanned} ${scanned === 1 ? "Seite" : "Seiten"} mit „${filter}“ im Title`,
+      foundOn: (n: number) => `Beantwortet auf ${n} ${n === 1 ? "Seite" : "Seiten"}:`,
+      intro: "Intro",
+      similarity: (n: number) => `${n}% Ähnlichkeit`,
       sourceMapping: (date: string | null) =>
         date ? `Geprüft gegen Content-Mapping-Daten vom ${date}` : "Geprüft gegen Content-Mapping-Daten",
       coverage: "Content-Abdeckung",
@@ -149,10 +161,22 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
       sourceMappingHint:
         "The content is not fetched again but read from the content mapping (as of the last crawl).",
       openMapping: "Open content mapping →",
+      sourceSite: "Entire content mapping",
+      sourceSiteHint:
+        "Searches all crawled pages whose title contains every term of the filter and shows where each question is answered.",
+      titleFilterLabel: "Title contains",
+      titleFilterPlaceholder: "e.g. mortgage",
     },
     result: {
       title: "Check result",
       sourceLive: "Checked against live content",
+      sourceSite: (filter: string, scanned: number, matched: number) =>
+        scanned < matched
+          ? `Content mapping: ${scanned} of ${matched} pages with "${filter}" in the title (most impressions first)`
+          : `Content mapping: ${scanned} ${scanned === 1 ? "page" : "pages"} with "${filter}" in the title`,
+      foundOn: (n: number) => `Answered on ${n} ${n === 1 ? "page" : "pages"}:`,
+      intro: "Intro",
+      similarity: (n: number) => `${n}% similarity`,
       sourceMapping: (date: string | null) =>
         date ? `Checked against content mapping data from ${date}` : "Checked against content mapping data",
       coverage: "Content coverage",
