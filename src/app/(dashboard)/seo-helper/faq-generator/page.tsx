@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useMessages } from "@/i18n/I18nProvider";
+import { useLocale, useMessages } from "@/i18n/I18nProvider";
 import { seoHelperFaqGeneratorMessages } from "@/i18n/messages/seo-helper-faq-generator";
 
 interface FAQ {
@@ -27,8 +27,18 @@ interface CheckSummary {
   coverage: number;
 }
 
+type CheckSourceType = "live" | "mapping";
+
+interface ContentSource {
+  type: CheckSourceType;
+  url: string;
+  title: string | null;
+  crawledAt: string | null;
+}
+
 export default function FAQGeneratorPage() {
   const t = useMessages(seoHelperFaqGeneratorMessages);
+  const { intlLocale } = useLocale();
   const [keyword, setKeyword] = useState("");
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -39,6 +49,8 @@ export default function FAQGeneratorPage() {
 
   // URL Check State
   const [checkUrl, setCheckUrl] = useState("");
+  const [checkSource, setCheckSource] = useState<CheckSourceType>("live");
+  const [contentSource, setContentSource] = useState<ContentSource | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [checkError, setCheckError] = useState("");
   const [checkResults, setCheckResults] = useState<FAQCheckResult[]>([]);
@@ -98,12 +110,13 @@ export default function FAQGeneratorPage() {
     setCheckError("");
     setCheckResults([]);
     setCheckSummary(null);
+    setContentSource(null);
 
     try {
       const response = await fetch("/api/seo-helper/check-faqs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: checkUrl.trim(), faqs }),
+        body: JSON.stringify({ url: checkUrl.trim(), faqs, source: checkSource }),
       });
 
       const data = await response.json();
@@ -114,6 +127,7 @@ export default function FAQGeneratorPage() {
 
       setCheckResults(data.results);
       setCheckSummary(data.summary);
+      setContentSource(data.contentSource ?? null);
     } catch (err) {
       setCheckError(err instanceof Error ? err.message : t.errors.unknown);
     } finally {
@@ -325,13 +339,46 @@ export default function FAQGeneratorPage() {
               </div>
             </div>
 
+            <div className="space-y-2">
+              <div
+                role="radiogroup"
+                aria-label={t.check.sourceLabel}
+                className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-700"
+              >
+                {(["live", "mapping"] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={checkSource === value}
+                    onClick={() => setCheckSource(value)}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      checkSource === value
+                        ? "bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 shadow-sm"
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {value === "live" ? t.check.sourceLive : t.check.sourceMapping}
+                  </button>
+                ))}
+              </div>
+              {checkSource === "mapping" && (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {t.check.sourceMappingHint}{" "}
+                  <Link href="/seo-helper/content-mapping" className="text-teal-600 dark:text-teal-400 hover:underline">
+                    {t.check.openMapping}
+                  </Link>
+                </p>
+              )}
+            </div>
+
             <div className="flex gap-3">
               <input
-                type="url"
+                type={checkSource === "mapping" ? "text" : "url"}
                 value={checkUrl}
                 onChange={(e) => setCheckUrl(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCheckUrl()}
-                placeholder={t.check.urlPlaceholder}
+                placeholder={checkSource === "mapping" ? t.check.mappingPlaceholder : t.check.urlPlaceholder}
                 className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
               <button
@@ -370,7 +417,21 @@ export default function FAQGeneratorPage() {
             <div className="space-y-4">
               {/* Summary */}
               <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6">
-                <h3 className="font-semibold text-slate-900 dark:text-white mb-4">{t.result.title}</h3>
+                <div className="mb-4">
+                  <h3 className="font-semibold text-slate-900 dark:text-white">{t.result.title}</h3>
+                  {contentSource && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 break-all">
+                      {contentSource.type === "mapping"
+                        ? t.result.sourceMapping(
+                            contentSource.crawledAt ? new Date(contentSource.crawledAt).toLocaleString(intlLocale) : null
+                          )
+                        : t.result.sourceLive}
+                      {" · "}
+                      {contentSource.title ? `${contentSource.title} – ` : ""}
+                      {contentSource.url}
+                    </p>
+                  )}
+                </div>
                 
                 {/* Coverage Bar */}
                 <div className="mb-4">
@@ -517,7 +578,7 @@ export default function FAQGeneratorPage() {
                           const partialQuestions = checkResults.filter(r => r.status === "partial");
                           
                           const taskText = `${t.task.title(keyword)}
-URL: ${checkUrl}
+URL: ${contentSource?.url ?? checkUrl}
 
 ${missingQuestions.length > 0 ? `${t.task.missingAnswers(missingQuestions.length)}
 ${missingQuestions.map((q, i) => `${i + 1}. ${q.question}`).join("\n")}` : ""}

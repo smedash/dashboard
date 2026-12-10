@@ -2,11 +2,29 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { aiRateLimiter } from "@/lib/rate-limit";
 import OpenAI from "openai";
+import { prisma } from "@/lib/prisma";
+import { toUrlKey } from "@/lib/url-cleanup/normalize";
 
-interface FAQ {
-  question: string;
-  searchIntent: string;
-  questionType: string;
+interface Heading {
+  text: string;
+}
+
+interface ContentSource {
+  type: "live" | "mapping";
+  url: string;
+  title: string | null;
+  crawledAt: string | null;
+}
+
+interface LoadedContent {
+  content: string;
+  headings: Heading[];
+  contentSource: ContentSource;
+}
+
+interface LoadError {
+  error: string;
+  status: number;
 }
 
 interface FAQCheckResult {
@@ -32,7 +50,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { url, faqs } = await request.json();
+    const { url, faqs, source = "live" } = await request.json();
 
     if (!url || !faqs || !Array.isArray(faqs)) {
       return NextResponse.json(
@@ -41,25 +59,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Fetch the URL content (forward cookies for auth)
-    const contentResponse = await fetch(`${request.nextUrl.origin}/api/seo-helper/fetch-content`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        cookie: request.headers.get("cookie") || "",
-      },
-      body: JSON.stringify({ url }),
-    });
-
-    if (!contentResponse.ok) {
-      const error = await contentResponse.json();
-      return NextResponse.json(
-        { error: error.error || "Fehler beim Laden der URL" },
-        { status: 400 }
-      );
+    const loaded = source === "mapping" ? await loadMappingContent(url) : await loadLiveContent(request, url);
+    if ("error" in loaded) {
+      return NextResponse.json({ error: loaded.error }, { status: loaded.status });
     }
 
-    const { content, headings } = await contentResponse.json();
+    const { content, headings, contentSource } = loaded;
 
     if (!content || content.length < 50) {
       return NextResponse.json(
@@ -115,7 +120,7 @@ export async function POST(request: NextRequest) {
       ),
     };
 
-    return NextResponse.json({ results, summary });
+    return NextResponse.json({ results, summary, contentSource });
 
   } catch (error) {
     console.error("Error checking FAQs:", error);
@@ -124,6 +129,66 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+async function loadLiveContent(request: NextRequest, url: string): Promise<LoadedContent | LoadError> {
+  // Forward cookies for auth
+  const contentResponse = await fetch(`${request.nextUrl.origin}/api/seo-helper/fetch-content`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      cookie: request.headers.get("cookie") || "",
+    },
+    body: JSON.stringify({ url }),
+  });
+
+  const data = await contentResponse.json();
+  if (!contentResponse.ok) {
+    return { error: data.error || "Fehler beim Laden der URL", status: 400 };
+  }
+
+  return {
+    content: data.content,
+    headings: data.headings ?? [],
+    contentSource: { type: "live", url: data.url ?? url, title: data.title ?? null, crawledAt: null },
+  };
+}
+
+/** Gespeicherten Content aus dem Content-Mapping laden (Abgleich über den normalisierten Pfad, mit/ohne `.html`). */
+async function loadMappingContent(url: string): Promise<LoadedContent | LoadError> {
+  const keys = toUrlKey(url);
+  if (!keys) return { error: "URL konnte nicht normalisiert werden", status: 400 };
+
+  const inventory = await prisma.urlInventory.findFirst({
+    where: { OR: [{ urlKey: keys.urlKey }, { urlKeyNoHtml: keys.urlKeyNoHtml }] },
+    orderBy: { gscImpressions: "desc" },
+    select: {
+      url: true,
+      content: { select: { status: true, title: true, headings: true, text: true, crawledAt: true } },
+    },
+  });
+
+  if (!inventory) {
+    return { error: "Die URL ist nicht im Content-Mapping vorhanden", status: 404 };
+  }
+  const stored = inventory.content;
+  if (!stored || stored.status !== "succeeded" || !stored.text) {
+    return {
+      error: "Für diese URL liegt im Content-Mapping noch kein erfolgreich gecrawlter Content vor",
+      status: 404,
+    };
+  }
+
+  return {
+    content: stored.text,
+    headings: Array.isArray(stored.headings) ? (stored.headings as unknown as Heading[]) : [],
+    contentSource: {
+      type: "mapping",
+      url: inventory.url,
+      title: stored.title,
+      crawledAt: stored.crawledAt?.toISOString() ?? null,
+    },
+  };
 }
 
 async function checkQuestionInContent(

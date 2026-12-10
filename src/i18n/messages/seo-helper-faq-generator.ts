@@ -40,11 +40,21 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
       title: "URL auf vorhandene Antworten prüfen",
       description: "Prüfe, ob diese Fragen auf einer Seite bereits beantwortet werden",
       urlPlaceholder: "https://www.beispiel.ch/seite",
+      mappingPlaceholder: "URL oder Pfad aus dem Content-Mapping",
       checking: "Prüfe...",
       check: "Prüfen",
+      sourceLabel: "Inhaltsquelle",
+      sourceLive: "Seite live crawlen",
+      sourceMapping: "Mapping-Daten verwenden",
+      sourceMappingHint:
+        "Der Content wird nicht neu geladen, sondern aus dem Content-Mapping gelesen (Stand des letzten Crawls).",
+      openMapping: "Zum Content-Mapping →",
     },
     result: {
       title: "Ergebnis der Prüfung",
+      sourceLive: "Geprüft gegen live geladenen Content",
+      sourceMapping: (date: string | null) =>
+        date ? `Geprüft gegen Content-Mapping-Daten vom ${date}` : "Geprüft gegen Content-Mapping-Daten",
       coverage: "Content-Abdeckung",
       confidence: (n: number) => `${n}% Konfidenz`,
       goodCoverage: "Gute Abdeckung!",
@@ -130,11 +140,21 @@ export const seoHelperFaqGeneratorMessages = defineMessages({
       title: "Check URL for existing answers",
       description: "Check whether these questions are already answered on a page",
       urlPlaceholder: "https://www.example.com/page",
+      mappingPlaceholder: "URL or path from the content mapping",
       checking: "Checking...",
       check: "Check",
+      sourceLabel: "Content source",
+      sourceLive: "Crawl page live",
+      sourceMapping: "Use mapping data",
+      sourceMappingHint:
+        "The content is not fetched again but read from the content mapping (as of the last crawl).",
+      openMapping: "Open content mapping →",
     },
     result: {
       title: "Check result",
+      sourceLive: "Checked against live content",
+      sourceMapping: (date: string | null) =>
+        date ? `Checked against content mapping data from ${date}` : "Checked against content mapping data",
       coverage: "Content coverage",
       confidence: (n: number) => `${n}% confidence`,
       goodCoverage: "Good coverage!",
