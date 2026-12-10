@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useLocale, useMessages } from "@/i18n/I18nProvider";
 import { seoHelperVaGapsMessages } from "@/i18n/messages/seo-helper-va-gaps";
 import { FaqCoverageCharts } from "@/components/seo-helper/FaqCoverageCharts";
+import { VaGapsSavedTab } from "@/components/seo-helper/VaGapsSavedTab";
+import type { VaGapSetDto } from "@/lib/va-gaps";
 
 interface FAQ {
   question: string;
@@ -63,7 +65,13 @@ interface ContentSource {
 
 export default function VAGapsPage() {
   const t = useMessages(seoHelperVaGapsMessages);
-  const { intlLocale } = useLocale();
+  const { locale, intlLocale } = useLocale();
+  const [tab, setTab] = useState<"analysis" | "saved">("analysis");
+  const [savedCount, setSavedCount] = useState<number | null>(null);
+  const [savedRefreshKey, setSavedRefreshKey] = useState(0);
+  const [highlightSetId, setHighlightSetId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [keyword, setKeyword] = useState("");
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -171,6 +179,7 @@ export default function VAGapsPage() {
 
     setIsChecking(true);
     setCheckError("");
+    setSaveError("");
     setCheckResults([]);
     setCheckSummary(null);
     setContentSource(null);
@@ -204,6 +213,46 @@ export default function VAGapsPage() {
       setCheckError(err instanceof Error ? err.message : t.errors.unknown);
     } finally {
       setIsChecking(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!checkSummary) return;
+    const gaps = checkResults.filter((r) => r.status === "missing" || r.status === "partial");
+    if (gaps.length === 0) return;
+
+    setIsSaving(true);
+    setSaveError("");
+    try {
+      const pageUrl = contentSource?.url ?? checkUrl.trim();
+      const response = await fetch("/api/seo-helper/va-gaps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          keyword: faqKeyword || keyword.trim(),
+          scope: coverageScope ? coverageScope.titleFilter : pageUrl,
+          checkMode: coverageScope ? "site" : checkMode,
+          coverage: checkSummary.coverage,
+          language: locale,
+          items: gaps.map((r) => ({
+            question: r.question,
+            searchIntent: intentByQuestion.get(r.question) ?? null,
+            status: r.status,
+            evidence: r.evidence ?? null,
+            url: r.matches?.[0]?.url ?? (coverageScope ? null : pageUrl),
+          })),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || t.save.failed);
+
+      setHighlightSetId((data.set as VaGapSetDto).id);
+      setSavedRefreshKey((k) => k + 1);
+      setTab("saved");
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : t.errors.unknown);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -262,6 +311,33 @@ export default function VAGapsPage() {
         </div>
       </div>
 
+      <div className="flex gap-1 border-b border-slate-200 dark:border-slate-700">
+        {(["analysis", "saved"] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`px-4 py-2 -mb-px text-sm font-medium border-b-2 ${
+              tab === key
+                ? "border-fuchsia-600 text-fuchsia-700 dark:text-fuchsia-300"
+                : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-200"
+            }`}
+          >
+            {t.tabs[key]}
+            {key === "saved" && savedCount !== null && savedCount > 0 && (
+              <span className="ml-2 px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                {savedCount}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div className={tab === "saved" ? "" : "hidden"}>
+        <VaGapsSavedTab highlightId={highlightSetId} refreshKey={savedRefreshKey} onCountChange={setSavedCount} />
+      </div>
+
+      <div className={tab === "analysis" ? "space-y-6" : "hidden"}>
       {/* Input Section */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-4">
         <div>
@@ -834,9 +910,32 @@ ${t.task.recommendation} ${checkSummary.coverage >= 40
                         </svg>
                         {t.result.copyAsTask}
                       </button>
+                      <button
+                        type="button"
+                        onClick={handleSave}
+                        disabled={isSaving}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white rounded-lg transition-colors shadow-sm bg-fuchsia-600 hover:bg-fuchsia-700 dark:bg-fuchsia-500 dark:hover:bg-fuchsia-600 disabled:opacity-60 disabled:cursor-wait"
+                      >
+                        {isSaving ? (
+                          <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                          </svg>
+                        ) : (
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                          </svg>
+                        )}
+                        {isSaving ? t.save.saving : t.save.button}
+                      </button>
                     </div>
                   )}
                 </div>
+                {(isSaving || saveError) && (
+                  <p className={`text-sm mb-3 ${saveError ? "text-red-600 dark:text-red-400" : "text-slate-600 dark:text-slate-300"}`}>
+                    {saveError || t.save.savingHint}
+                  </p>
+                )}
                 
                 <p className={`text-sm mb-4 ${
                   checkSummary.coverage >= 70 
@@ -980,6 +1079,7 @@ ${t.task.recommendation} ${checkSummary.coverage >= 40
           </p>
         </div>
       )}
+      </div>
     </div>
   );
 }

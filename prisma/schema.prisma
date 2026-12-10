@@ -1603,3 +1603,34 @@ model KeywordMapTopicGap {
 
   @@index([urlId, createdAt])
 }
+
+// Helper VA Gaps — gespeicherte Verbesserungsvorschläge einer Abdeckungsprüfung inkl. KI-Antworten
+model VaGapSet {
+  id          String      @id @default(cuid())
+  keyword     String
+  scope       String      @db.Text // geprüfte URL oder Title-Filter des Content-Mappings
+  checkMode   String // live, mapping, site
+  coverage    Int
+  language    String      @default("de")
+  createdById String
+  items       VaGapItem[]
+  createdAt   DateTime    @default(now())
+
+  @@index([createdAt])
+}
+
+model VaGapItem {
+  id           String   @id @default(cuid())
+  setId        String
+  set          VaGapSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  position     Int
+  question     String   @db.Text
+  searchIntent String?
+  status       String // missing, partial
+  evidence     String?  @db.Text
+  url          String?  @db.Text
+  answer       String?  @db.Text
+  answerError  String?  @db.Text
+
+  @@index([setId, position])
+}
