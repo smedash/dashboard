@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/keyword-map/server";
 import { aiRateLimiter } from "@/lib/rate-limit";
 import { mapWithConcurrency } from "@/lib/concurrency";
-import { generateVaGapAnswer, toVaGapSetDto, type VaGapStatus } from "@/lib/va-gaps";
+import { generateVaGapAnswer, loadApproverNames, toVaGapSetDto, type VaGapStatus } from "@/lib/va-gaps";
 
 export const maxDuration = 300;
 
@@ -24,7 +24,8 @@ export async function GET() {
     take: 100,
     include: { items: { orderBy: { position: "asc" } } },
   });
-  return NextResponse.json({ sets: sets.map(toVaGapSetDto) });
+  const approverNames = await loadApproverNames(sets.flatMap((s) => s.items));
+  return NextResponse.json({ sets: sets.map((s) => toVaGapSetDto(s, approverNames)) });
 }
 
 /**

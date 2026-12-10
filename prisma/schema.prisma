@@ -1629,8 +1629,10 @@ model VaGapItem {
   status       String // missing, partial
   evidence     String?  @db.Text
   url          String?  @db.Text
-  answer       String?  @db.Text
-  answerError  String?  @db.Text
+  answer       String?   @db.Text
+  answerError  String?   @db.Text
+  approvedAt   DateTime? // null = offen, gesetzt = nach Fact-Check genehmigt
+  approvedById String?
 
   @@index([setId, position])
 }

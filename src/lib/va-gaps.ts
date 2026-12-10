@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { VaGapItem, VaGapSet } from "@prisma/client";
 import { normalizeContentLanguage } from "@/lib/content-workflow";
+import { prisma } from "@/lib/prisma";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -17,6 +18,8 @@ export interface VaGapItemDto {
   url: string | null;
   answer: string | null;
   answerError: string | null;
+  approvedAt: string | null;
+  approvedByName: string | null;
 }
 
 export interface VaGapSetDto {
@@ -30,7 +33,15 @@ export interface VaGapSetDto {
   items: VaGapItemDto[];
 }
 
-export function toVaGapSetDto(set: VaGapSet & { items: VaGapItem[] }): VaGapSetDto {
+/** Lädt die Anzeigenamen der Nutzer, die Antworten genehmigt haben. */
+export async function loadApproverNames(items: Array<Pick<VaGapItem, "approvedById">>): Promise<Map<string, string>> {
+  const ids = [...new Set(items.map((i) => i.approvedById).filter((id): id is string => !!id))];
+  if (ids.length === 0) return new Map();
+  const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true } });
+  return new Map(users.map((u) => [u.id, u.name || u.email]));
+}
+
+export function toVaGapSetDto(set: VaGapSet & { items: VaGapItem[] }, approverNames = new Map<string, string>()): VaGapSetDto {
   return {
     id: set.id,
     keyword: set.keyword,
@@ -48,6 +59,8 @@ export function toVaGapSetDto(set: VaGapSet & { items: VaGapItem[] }): VaGapSetD
       url: i.url,
       answer: i.answer,
       answerError: i.answerError,
+      approvedAt: i.approvedAt?.toISOString() ?? null,
+      approvedByName: i.approvedById ? approverNames.get(i.approvedById) ?? null : null,
     })),
   };
 }

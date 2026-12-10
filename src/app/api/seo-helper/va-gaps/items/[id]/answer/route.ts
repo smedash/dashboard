@@ -32,7 +32,10 @@ export async function POST(_request: NextRequest, ctx: { params: Promise<{ id: s
       url: item.url,
       language: item.set.language,
     });
-    await prisma.vaGapItem.update({ where: { id }, data: { answer, answerError: null } });
+    await prisma.vaGapItem.update({
+      where: { id },
+      data: { answer, answerError: null, approvedAt: null, approvedById: null },
+    });
     return NextResponse.json({ answer });
   } catch (e) {
     console.error("[va-gaps] regenerate", id, e);
