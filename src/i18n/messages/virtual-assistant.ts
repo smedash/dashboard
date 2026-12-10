@@ -4,9 +4,8 @@ export const virtualAssistantMessages = defineMessages({
   de: {
     title: "Virtueller Assistent",
     subtitle: "Befrage unseren Website-Content und die Verbesserungsvorschläge",
-    welcomeTitle: "Was möchtest du über unseren Content wissen?",
-    welcomeText:
-      "Ich antworte auf Basis der gecrawlten Seiten aus dem Content-Mapping und der Antworten aus den Verbesserungsvorschlägen und nenne dir jeweils die Quellen.",
+    welcomeTitle: "Wie können wir Dir heute helfen?",
+    welcomeText: "Ich bin der virtuelle UBS-Assistent und kann Dir viele Fragen beantworten.",
     suggestedPrompts: [
       "Wie kann ich eine Kreditkarte bei UBS beantragen?",
       "Was muss ich bei einer Hypothek beachten?",
@@ -29,9 +28,8 @@ export const virtualAssistantMessages = defineMessages({
   en: {
     title: "Virtual Assistant",
     subtitle: "Ask questions about our website content and improvement suggestions",
-    welcomeTitle: "What would you like to know about our content?",
-    welcomeText:
-      "I answer based on the crawled pages from the content mapping and the answers from the improvement suggestions, and always cite my sources.",
+    welcomeTitle: "How can we help you today?",
+    welcomeText: "I'm the UBS virtual assistant and can answer many of your questions.",
     suggestedPrompts: [
       "How can I apply for a credit card at UBS?",
       "What should I consider when taking out a mortgage?",
