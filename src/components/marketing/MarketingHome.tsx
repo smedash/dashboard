@@ -14,7 +14,10 @@ type Messages = (typeof marketingMessages)["de"];
 function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
   return (
     <div className="max-w-3xl mx-auto text-center mb-14">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 mb-3">{eyebrow}</p>
+      <p className="flex items-center justify-center gap-3 text-sm font-medium text-slate-500 dark:text-slate-400 mb-3">
+        <span className="h-px w-8 bg-blue-600 dark:bg-blue-400" aria-hidden="true" />
+        {eyebrow}
+      </p>
       <h2 className="font-brand text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">{title}</h2>
       {text && <p className="mt-4 text-lg text-slate-600 dark:text-slate-400">{text}</p>}
     </div>
@@ -155,8 +158,8 @@ export async function MarketingHome() {
           />
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-24 lg:pt-28 grid lg:grid-cols-2 gap-14 items-center">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-blue-700 dark:text-blue-300">
-                <MarketingIcon name="bolt" className="w-3.5 h-3.5" />
+              <p className="flex items-center gap-3 text-sm font-medium text-slate-500 dark:text-slate-400">
+                <span className="h-px w-8 bg-blue-600 dark:bg-blue-400" aria-hidden="true" />
                 {t.hero.eyebrow}
               </p>
               <h1 className="mt-6 font-brand text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.05]">
@@ -185,6 +188,13 @@ export async function MarketingHome() {
                   width={84}
                   height={48}
                   className="h-12 w-auto self-center brightness-0 opacity-70 dark:invert dark:opacity-80"
+                />
+                <Image
+                  src="/cloudflare-logo.webp"
+                  alt={t.hero.cloudflareAlt}
+                  width={352}
+                  height={120}
+                  className="h-7 w-auto self-center brightness-0 opacity-70 dark:invert dark:opacity-80"
                 />
               </div>
               <p className="mt-5 text-sm text-slate-500">{t.hero.note}</p>

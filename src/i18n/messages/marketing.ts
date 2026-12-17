@@ -65,9 +65,10 @@ export const marketingMessages = defineMessages({
       titleAccent: "in einer einzigen Suite.",
       text: "SGsuite verbindet Google Search Console, Rank Tracking, Keyword-Recherche, Content-Planung und Reporting. Vom ersten Insight bis zur umgesetzten Maßnahme – ohne Tool-Wechsel und ohne Excel-Chaos.",
       primaryCta: "Jetzt anmelden",
-      secondaryCta: "Features entdecken",
+      secondaryCta: "Features",
       note: "Passwortloser Login per Magic Link · Zugang auf Einladung",
       trustBadgeAlt: "DSGVO-konform und SSL-gesichert",
+      cloudflareAlt: "Geschützt durch Cloudflare",
     },
     mockup: {
       clicks: "Klicks",
@@ -281,9 +282,10 @@ export const marketingMessages = defineMessages({
       titleAccent: "in one single suite.",
       text: "SGsuite connects Google Search Console, rank tracking, keyword research, content planning and reporting. From the first insight to the finished task – without switching tools or juggling spreadsheets.",
       primaryCta: "Sign in now",
-      secondaryCta: "Explore features",
+      secondaryCta: "Features",
       note: "Passwordless sign-in via magic link · Access by invitation",
       trustBadgeAlt: "GDPR compliant and SSL secured",
+      cloudflareAlt: "Protected by Cloudflare",
     },
     mockup: {
       clicks: "Clicks",

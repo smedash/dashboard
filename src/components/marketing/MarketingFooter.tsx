@@ -1,10 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
 import { marketingMessages } from "@/i18n/messages/marketing";
 import { SGsuiteMark, SGsuiteWordmark } from "@/components/ui/SGsuiteLogo";
 
 export async function MarketingFooter() {
-  const t = (await getMessages(marketingMessages)).footer;
+  const messages = await getMessages(marketingMessages);
+  const t = messages.footer;
   const links = [
     { href: "/impressum", label: t.imprint },
     { href: "/datenschutz", label: t.privacy },
@@ -21,6 +23,13 @@ export async function MarketingFooter() {
           <span className="text-slate-500">· {t.tagline}</span>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+          <Image
+            src="/cloudflare-logo.webp"
+            alt={messages.hero.cloudflareAlt}
+            width={352}
+            height={120}
+            className="h-5 w-auto brightness-0 opacity-60 dark:invert"
+          />
           <span>
             © {new Date().getFullYear()} SGsuite. {t.rights}
           </span>
