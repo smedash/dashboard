@@ -30,6 +30,7 @@ export async function MarketingHome() {
     { href: "#features", label: t.nav.features },
     { href: "#schnittstellen", label: t.nav.integrations },
     { href: "#sicherheit", label: t.nav.security },
+    { href: "#mentoring", label: t.nav.mentoring },
     { href: "#faq", label: t.nav.faq },
   ];
   const integrationCategories = [...new Set(t.integrations.items.map((i) => i.category))];
@@ -242,6 +243,65 @@ export async function MarketingHome() {
                 <p className="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">{item.text}</p>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section
+          id="mentoring"
+          className="scroll-mt-20 relative overflow-hidden border-t border-slate-200 dark:border-slate-800/80 bg-gradient-to-b from-blue-50/60 to-white dark:from-blue-950/20 dark:to-slate-950"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-24">
+            <SectionHeading eyebrow={t.mentoring.eyebrow} title={t.mentoring.title} text={t.mentoring.text} />
+            <div className="grid md:grid-cols-3 gap-6">
+              {t.mentoring.offers.map((offer) => (
+                <div
+                  key={offer.title}
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm dark:shadow-none p-6"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-blue-500/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-5">
+                    <MarketingIcon name={offer.icon} className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{offer.title}</h3>
+                  <p className="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed">{offer.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <h3 className="mt-16 mb-6 text-center text-sm font-semibold uppercase tracking-[0.15em] text-slate-500">
+              {t.mentoring.expertsTitle}
+            </h3>
+            <div className="grid lg:grid-cols-2 gap-6">
+              {t.mentoring.experts.map((expert) => (
+                <article
+                  key={expert.name}
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm dark:shadow-none p-6 sm:p-8 hover:border-blue-500/40 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    <div
+                      className="w-16 h-16 shrink-0 rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center font-brand text-xl font-bold"
+                      aria-hidden="true"
+                    >
+                      {expert.initials}
+                    </div>
+                    <div>
+                      <p className="font-brand text-xl font-bold text-slate-900 dark:text-white">{expert.name}</p>
+                      <p className="mt-0.5 text-sm text-blue-700 dark:text-blue-300">{expert.role}</p>
+                    </div>
+                  </div>
+                  <p className="mt-5 text-slate-600 dark:text-slate-400 leading-relaxed">{expert.bio}</p>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {expert.tags.map((tag) => (
+                      <li
+                        key={tag}
+                        className="rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-300"
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 

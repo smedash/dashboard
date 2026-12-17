@@ -43,6 +43,14 @@ interface Integration {
   text: string;
 }
 
+interface Expert {
+  name: string;
+  initials: string;
+  role: string;
+  bio: string;
+  tags: string[];
+}
+
 /** Texte der öffentlichen Marketing-Startseite */
 export const marketingMessages = defineMessages({
   de: {
@@ -56,6 +64,7 @@ export const marketingMessages = defineMessages({
       benefits: "Vorteile",
       integrations: "Schnittstellen",
       security: "Sicherheit",
+      mentoring: "Mentoring",
       faq: "FAQ",
       login: "Anmelden",
     },
@@ -235,6 +244,33 @@ export const marketingMessages = defineMessages({
         { icon: "check", title: "Zugang nur auf Einladung", text: "Neue Nutzer werden gezielt eingeladen – keine offene Registrierung." },
       ] satisfies Benefit[],
     },
+    mentoring: {
+      eyebrow: "Mentoring & Workshops",
+      title: "Mehr als ein Tool – Experten an Deiner Seite",
+      text: "Als SGsuite-Kunde kannst Du auf Wunsch an unserem Mentoring-Programm und unseren Workshops teilnehmen – direkt mit den erfahrenen Köpfen hinter der SGsuite.",
+      offers: [
+        { icon: "users", title: "1:1-Mentoring", text: "Persönliche Sessions für Dich oder Dein Team: Strategie schärfen, Daten richtig lesen, die richtigen Prioritäten setzen." },
+        { icon: "calendar", title: "Workshops & Trainings", text: "Praxisnahe Workshops zu SEO, GEO, Content-Prozessen und KI-Workflows – zugeschnitten auf Deine Projekte." },
+        { icon: "check", title: "Offen für alle Kunden", text: "Das Angebot steht allen SGsuite-Kunden auf Wunsch offen – Du entscheidest, ob und in welchem Umfang." },
+      ] satisfies Benefit[],
+      expertsTitle: "Deine Mentoren",
+      experts: [
+        {
+          name: "Nicolas Sacotte",
+          initials: "NS",
+          role: "Gründer contentking.de · Dipl.-Betriebswirt (FH)",
+          bio: "Nicolas ist seit 1998 im Online-Marketing unterwegs und hat schon während des BWL-Studiums Websites für Suchmaschinen optimiert. Mit seiner Agentur contentking.de berät er seit über zehn Jahren namhafte Unternehmen und Konzerne in der DACH-Region zu SEO und Content Marketing – 2015 ausgezeichnet mit dem deutschen Suchmarketing-Preis für die innovativste Content-Marketing-Kampagne. Er lehrt Online-Marketing an der Hochschule Weingarten, leitet die Workshop-Reihe OMPROOF und spricht auf Konferenzen wie SEO-Day und CAMPIXX über KI-gestützte SEO-Workflows.",
+          tags: ["SEO-Strategie", "Content Marketing", "KI-Workflows", "SEO-Automation"],
+        },
+        {
+          name: "Magdalena Lindner",
+          initials: "ML",
+          role: "Online Marketing Consultant · SEO-Expertin",
+          bio: "Magdalena verbindet SEO mit einem Herz für Sprache und Usability. Als Senior Online Marketing Manager bei der Interhyp Gruppe hat sie digitale Vertriebswege verantwortet, seit 2018 berät sie als Consultant Start-ups, Mittelständler und Konzerne aus Touristik, Finance, E-Commerce, Tech und Pharma. Ihre Schwerpunkte sind Website-Relaunches, Content-Strategie, UX und GEO – getragen von viel Erfahrung im klassischen wie agilen Projektmanagement.",
+          tags: ["SEO & GEO", "Content-Strategie", "UX & Relaunches", "Projektmanagement"],
+        },
+      ] satisfies Expert[],
+    },
     faq: {
       eyebrow: "FAQ",
       title: "Häufige Fragen",
@@ -273,6 +309,7 @@ export const marketingMessages = defineMessages({
       benefits: "Benefits",
       integrations: "Integrations",
       security: "Security",
+      mentoring: "Mentoring",
       faq: "FAQ",
       login: "Sign in",
     },
@@ -451,6 +488,33 @@ export const marketingMessages = defineMessages({
         { icon: "shield", title: "Hardened platform", text: "HSTS, strict security headers, rate limiting and HTML sanitising protect against common attacks." },
         { icon: "check", title: "Invitation-only access", text: "New users are invited deliberately – there is no open registration." },
       ] satisfies Benefit[],
+    },
+    mentoring: {
+      eyebrow: "Mentoring & workshops",
+      title: "More than a tool – experts by your side",
+      text: "As an SGsuite customer, you can join our mentoring programme and workshops on request – directly with the experienced people behind SGsuite.",
+      offers: [
+        { icon: "users", title: "1:1 mentoring", text: "Personal sessions for you or your team: sharpen your strategy, read your data correctly, set the right priorities." },
+        { icon: "calendar", title: "Workshops & training", text: "Hands-on workshops on SEO, GEO, content processes and AI workflows – tailored to your projects." },
+        { icon: "check", title: "Open to all customers", text: "The programme is open to every SGsuite customer on request – you decide whether and how much to take part." },
+      ] satisfies Benefit[],
+      expertsTitle: "Your mentors",
+      experts: [
+        {
+          name: "Nicolas Sacotte",
+          initials: "NS",
+          role: "Founder of contentking.de · Business graduate (Dipl.-Betriebswirt)",
+          bio: "Nicolas has worked in online marketing since 1998 and was already optimising websites for search engines while studying business. With his agency contentking.de, he has advised well-known companies and corporations across the DACH region on SEO and content marketing for over ten years – winning the German Search Marketing Award in 2015 for the most innovative content marketing campaign. He teaches online marketing at Weingarten University of Applied Sciences, runs the OMPROOF workshop series and speaks at conferences such as SEO-Day and CAMPIXX about AI-powered SEO workflows.",
+          tags: ["SEO strategy", "Content marketing", "AI workflows", "SEO automation"],
+        },
+        {
+          name: "Magdalena Lindner",
+          initials: "ML",
+          role: "Online marketing consultant · SEO expert",
+          bio: "Magdalena combines SEO with a passion for language and usability. As Senior Online Marketing Manager at Interhyp Group she was responsible for digital sales channels, and since 2018 she has advised start-ups, mid-sized companies and corporations in travel, finance, e-commerce, tech and pharma as a consultant. Her focus areas are website relaunches, content strategy, UX and GEO – backed by extensive experience in both classic and agile project management.",
+          tags: ["SEO & GEO", "Content strategy", "UX & relaunches", "Project management"],
+        },
+      ] satisfies Expert[],
     },
     faq: {
       eyebrow: "FAQ",
