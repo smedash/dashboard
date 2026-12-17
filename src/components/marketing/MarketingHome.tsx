@@ -277,12 +277,13 @@ export async function MarketingHome() {
                   className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm dark:shadow-none p-6 sm:p-8 hover:border-blue-500/40 transition-colors"
                 >
                   <div className="flex items-center gap-4">
-                    <div
-                      className="w-16 h-16 shrink-0 rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center font-brand text-xl font-bold"
-                      aria-hidden="true"
-                    >
-                      {expert.initials}
-                    </div>
+                    <Image
+                      src={expert.image}
+                      alt={expert.name}
+                      width={200}
+                      height={200}
+                      className="w-16 h-16 shrink-0 rounded-full object-cover ring-2 ring-blue-500/30 ring-offset-2 ring-offset-white dark:ring-offset-slate-900"
+                    />
                     <div>
                       <p className="font-brand text-xl font-bold text-slate-900 dark:text-white">{expert.name}</p>
                       <p className="mt-0.5 text-sm text-blue-700 dark:text-blue-300">{expert.role}</p>

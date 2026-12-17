@@ -45,7 +45,7 @@ interface Integration {
 
 interface Expert {
   name: string;
-  initials: string;
+  image: string;
   role: string;
   bio: string;
   tags: string[];
@@ -257,16 +257,16 @@ export const marketingMessages = defineMessages({
       experts: [
         {
           name: "Nicolas Sacotte",
-          initials: "NS",
+          image: "/nicolas-sacotte.jpeg",
           role: "Gründer contentking.de · Dipl.-Betriebswirt (FH)",
           bio: "Nicolas ist seit 1998 im Online-Marketing unterwegs und hat schon während des BWL-Studiums Websites für Suchmaschinen optimiert. Mit seiner Agentur contentking.de berät er seit über zehn Jahren namhafte Unternehmen und Konzerne in der DACH-Region zu SEO und Content Marketing – 2015 ausgezeichnet mit dem deutschen Suchmarketing-Preis für die innovativste Content-Marketing-Kampagne. Er lehrt Online-Marketing an der Hochschule Weingarten, leitet die Workshop-Reihe OMPROOF und spricht auf Konferenzen wie SEO-Day und CAMPIXX über KI-gestützte SEO-Workflows.",
           tags: ["SEO-Strategie", "Content Marketing", "KI-Workflows", "SEO-Automation"],
         },
         {
           name: "Magdalena Lindner",
-          initials: "ML",
-          role: "Online Marketing Consultant · SEO-Expertin",
-          bio: "Magdalena verbindet SEO mit einem Herz für Sprache und Usability. Als Senior Online Marketing Manager bei der Interhyp Gruppe hat sie digitale Vertriebswege verantwortet, seit 2018 berät sie als Consultant Start-ups, Mittelständler und Konzerne aus Touristik, Finance, E-Commerce, Tech und Pharma. Ihre Schwerpunkte sind Website-Relaunches, Content-Strategie, UX und GEO – getragen von viel Erfahrung im klassischen wie agilen Projektmanagement.",
+          image: "/magdalena-lindner.jpeg",
+          role: "Head of SEO bei contentking.de",
+          bio: "Magdalena verbindet SEO mit einem Herz für Sprache und Usability. Heute ist sie Head of SEO in Nicolas' Team bei contentking.de. Zuvor hat sie als Senior Online Marketing Manager bei der Interhyp Gruppe digitale Vertriebswege verantwortet und anschließend als Consultant Start-ups, Mittelständler und Konzerne aus Touristik, Finance, E-Commerce, Tech und Pharma beraten. Ihre Schwerpunkte sind Website-Relaunches, Content-Strategie, UX und GEO – getragen von viel Erfahrung im klassischen wie agilen Projektmanagement.",
           tags: ["SEO & GEO", "Content-Strategie", "UX & Relaunches", "Projektmanagement"],
         },
       ] satisfies Expert[],
@@ -502,16 +502,16 @@ export const marketingMessages = defineMessages({
       experts: [
         {
           name: "Nicolas Sacotte",
-          initials: "NS",
+          image: "/nicolas-sacotte.jpeg",
           role: "Founder of contentking.de · Business graduate (Dipl.-Betriebswirt)",
           bio: "Nicolas has worked in online marketing since 1998 and was already optimising websites for search engines while studying business. With his agency contentking.de, he has advised well-known companies and corporations across the DACH region on SEO and content marketing for over ten years – winning the German Search Marketing Award in 2015 for the most innovative content marketing campaign. He teaches online marketing at Weingarten University of Applied Sciences, runs the OMPROOF workshop series and speaks at conferences such as SEO-Day and CAMPIXX about AI-powered SEO workflows.",
           tags: ["SEO strategy", "Content marketing", "AI workflows", "SEO automation"],
         },
         {
           name: "Magdalena Lindner",
-          initials: "ML",
-          role: "Online marketing consultant · SEO expert",
-          bio: "Magdalena combines SEO with a passion for language and usability. As Senior Online Marketing Manager at Interhyp Group she was responsible for digital sales channels, and since 2018 she has advised start-ups, mid-sized companies and corporations in travel, finance, e-commerce, tech and pharma as a consultant. Her focus areas are website relaunches, content strategy, UX and GEO – backed by extensive experience in both classic and agile project management.",
+          image: "/magdalena-lindner.jpeg",
+          role: "Head of SEO at contentking.de",
+          bio: "Magdalena combines SEO with a passion for language and usability. Today she is Head of SEO in Nicolas' team at contentking.de. Previously, she was responsible for digital sales channels as Senior Online Marketing Manager at Interhyp Group and then advised start-ups, mid-sized companies and corporations in travel, finance, e-commerce, tech and pharma as a consultant. Her focus areas are website relaunches, content strategy, UX and GEO – backed by extensive experience in both classic and agile project management.",
           tags: ["SEO & GEO", "Content strategy", "UX & relaunches", "Project management"],
         },
       ] satisfies Expert[],
