@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["three", "@react-three/fiber", "@react-three/drei"],
+  // unzipper (via exceljs) has an optional require of @aws-sdk/client-s3 that the bundler cannot resolve
+  serverExternalPackages: ["exceljs"],
   experimental: {
     agentUpgrade: "security",
   },
