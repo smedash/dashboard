@@ -8,8 +8,7 @@ import { MarketingIcon } from "./MarketingIcon";
 import { MarketingFooter } from "./MarketingFooter";
 import { MarketingThemeRoot } from "./MarketingThemeRoot";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-
-type Messages = (typeof marketingMessages)["de"];
+import { DashboardMockup } from "./DashboardMockup";
 
 function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
   return (
@@ -20,89 +19,6 @@ function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: stri
       </p>
       <h2 className="font-brand text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">{title}</h2>
       {text && <p className="mt-4 text-lg text-slate-600 dark:text-slate-400">{text}</p>}
-    </div>
-  );
-}
-
-function DashboardMockup({ t }: { t: Messages["mockup"] }) {
-  const kpis = [
-    { label: t.clicks, value: "48.2K", delta: "+12.4%" },
-    { label: t.impressions, value: "1.9M", delta: "+8.1%" },
-    { label: t.ctr, value: "2.5%", delta: "+0.3" },
-    { label: t.position, value: "8.4", delta: "-1.2" },
-  ];
-
-  return (
-    <div className="relative">
-      <div className="absolute -inset-6 bg-blue-600/10 dark:bg-blue-600/20 blur-3xl rounded-full" aria-hidden="true" />
-      <div className="relative rounded-2xl border border-slate-200 dark:border-slate-700/60 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-2xl shadow-slate-300/50 dark:shadow-black/40 p-5">
-        <div className="flex items-center gap-1.5 mb-4">
-          <span className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-          <span className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-          <span className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {kpis.map((kpi) => (
-            <div
-              key={kpi.label}
-              className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/50 p-3"
-            >
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">{kpi.label}</p>
-              <p className="text-lg font-semibold text-slate-900 dark:text-white">{kpi.value}</p>
-              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{kpi.delta}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/50 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{t.trend}</p>
-          <svg viewBox="0 0 300 90" className="w-full h-24" aria-hidden="true">
-            <defs>
-              <linearGradient id="mk-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2563EB" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 70 L25 64 L50 68 L75 55 L100 58 L125 46 L150 50 L175 38 L200 42 L225 28 L250 30 L275 18 L300 12 L300 90 L0 90 Z"
-              fill="url(#mk-area)"
-            />
-            <path
-              d="M0 70 L25 64 L50 68 L75 55 L100 58 L125 46 L150 50 L175 38 L200 42 L225 28 L250 30 L275 18 L300 12"
-              fill="none"
-              stroke="#3B82F6"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-
-        <div className="mt-3 grid sm:grid-cols-2 gap-3">
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/50 p-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">{t.tasks}</p>
-            <div className="space-y-2">
-              {[80, 55, 30].map((w, i) => (
-                <div key={w} className="flex items-center gap-2">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      i === 0 ? "bg-emerald-500 dark:bg-emerald-400" : i === 1 ? "bg-blue-500 dark:bg-blue-400" : "bg-slate-400 dark:bg-slate-500"
-                    }`}
-                  />
-                  <span className="h-2 rounded-full bg-slate-200 dark:bg-slate-700" style={{ width: `${w}%` }} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="rounded-xl bg-gradient-to-br from-blue-600/10 to-violet-600/5 dark:from-blue-600/20 dark:to-violet-600/10 border border-blue-500/30 p-4">
-            <p className="flex items-center gap-1.5 text-xs text-blue-700 dark:text-blue-300 mb-2">
-              <MarketingIcon name="sparkles" className="w-3.5 h-3.5" />
-              {t.aiSummary}
-            </p>
-            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">{t.aiText}</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
