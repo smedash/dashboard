@@ -5,6 +5,7 @@ export const commonMessages = defineMessages({
   de: {
     appName: "SG Suite",
     language: "Sprache",
+    toggleTheme: "Hell-/Dunkelmodus umschalten",
     actions: {
       save: "Speichern",
       cancel: "Abbrechen",
@@ -78,6 +79,7 @@ export const commonMessages = defineMessages({
   en: {
     appName: "SG Suite",
     language: "Language",
+    toggleTheme: "Toggle light/dark mode",
     actions: {
       save: "Save",
       cancel: "Cancel",

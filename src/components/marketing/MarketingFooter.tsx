@@ -13,10 +13,10 @@ export async function MarketingFooter() {
   ];
 
   return (
-    <footer className="border-t border-slate-800/80">
+    <footer className="border-t border-slate-200 dark:border-slate-800/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col lg:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-        <div className="flex items-center gap-2.5 text-white">
-          <SGsuiteMark className="w-6 h-6 text-white" />
+        <div className="flex items-center gap-2.5 text-slate-900 dark:text-white">
+          <SGsuiteMark className="w-6 h-6" />
           <SGsuiteWordmark className="text-lg" />
           <span className="text-slate-500">· {t.tagline}</span>
         </div>
@@ -26,7 +26,7 @@ export async function MarketingFooter() {
           </span>
           <nav aria-label={t.legalNav} className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-white transition-colors">
+              <Link key={link.href} href={link.href} className="hover:text-slate-900 dark:hover:text-white transition-colors">
                 {link.label}
               </Link>
             ))}

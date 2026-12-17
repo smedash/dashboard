@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* Aktiviere klassenbasierten Dark Mode für Tailwind v4 */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Aktiviere klassenbasierten Dark Mode für Tailwind v4.
+   Ein Container mit .light (Marketing-Seiten) hebt den Dark Mode für seinen Teilbaum auf. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
 
 @theme {
   --color-slate-50: #f8fafc;
@@ -74,6 +75,21 @@ body {
 
 .light ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
+}
+
+/* Heller Marketing-Modus: <html> bleibt .dark, daher Seitenhintergrund und Viewport-Scrollbar hier angleichen */
+html:has([data-marketing-theme-root].light) {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  color-scheme: light;
+}
+
+html:has([data-marketing-theme-root].light)::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+html:has([data-marketing-theme-root].light)::-webkit-scrollbar-thumb {
+  background: #94a3b8;
 }
 
 /* Selection */
