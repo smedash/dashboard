@@ -53,6 +53,8 @@ export type KillScoreInput = {
   /** Zuletzt gespeichertes Band — für manuelle Keep-Overrides. */
   killBand?: string;
   killReason?: string;
+  /** Entscheidung der Product Owner; übersteuert das berechnete Band. */
+  reviewDecision?: string | null;
 };
 
 export type KillScoreResult = {
@@ -98,6 +100,32 @@ function isManualKeepOverride(row: KillScoreInput, naturalBand: KillBand): boole
 }
 
 export function computeKillScore(
+  row: KillScoreInput,
+  settings: KillScoreSettings
+): KillScoreResult {
+  return applyReviewDecision(computeCalculatedKillScore(row, settings), row.reviewDecision);
+}
+
+/** Konfidenz bleibt die berechnete, nur Band und Begründung folgen der Entscheidung. */
+function applyReviewDecision(result: KillScoreResult, decision: string | null | undefined): KillScoreResult {
+  if (decision === "keep") {
+    return {
+      killConfidence: result.killConfidence,
+      killBand: result.killBand === "protected" ? "protected" : "keep",
+      killReason: `Nicht löschen: Product Owner hat Keep entschieden. Berechnet: ${result.killReason}`,
+    };
+  }
+  if (decision === "kill") {
+    return {
+      killConfidence: result.killConfidence,
+      killBand: "high",
+      killReason: `Löschen: Product Owner hat Kill entschieden. Berechnet: ${result.killReason}`,
+    };
+  }
+  return result;
+}
+
+function computeCalculatedKillScore(
   row: KillScoreInput,
   settings: KillScoreSettings
 ): KillScoreResult {

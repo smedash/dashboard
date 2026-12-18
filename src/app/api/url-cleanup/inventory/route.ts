@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   const page = q.page ?? 0;
   const pageSize = q.pageSize ?? 25;
 
-  const [total, rows, countries, languages, bandCounts] = await Promise.all([
+  const [total, rows, countries, languages, areas, bandCounts] = await Promise.all([
     prisma.urlInventory.count({ where }),
     prisma.urlInventory.findMany({
       where,
@@ -48,6 +48,12 @@ export async function GET(request: NextRequest) {
       select: { language: true },
       take: 80,
     }),
+    prisma.urlInventory.findMany({
+      where: { area: { not: null } },
+      distinct: ["area"],
+      select: { area: true },
+      take: 300,
+    }),
     prisma.urlInventory.groupBy({
       by: ["killBand"],
       where,
@@ -66,6 +72,7 @@ export async function GET(request: NextRequest) {
     facets: {
       countries: countries.map((c) => c.country).filter(Boolean).sort(),
       languages: languages.map((c) => c.language).filter(Boolean).sort(),
+      areas: areas.map((c) => c.area).filter(Boolean).sort(),
     },
   });
 }

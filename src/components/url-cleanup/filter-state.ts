@@ -24,6 +24,8 @@ export type InventoryFilters = {
   gatingHasData: string;
   gatingIsGated: string;
   gatingRole: string;
+  reviewDecision: string;
+  area: string;
   sort: string;
   sortDir: string;
 };
@@ -54,6 +56,8 @@ export const EMPTY_FILTERS: InventoryFilters = {
   gatingHasData: "",
   gatingIsGated: "",
   gatingRole: "",
+  reviewDecision: "",
+  area: "",
   sort: "killConfidence",
   sortDir: "desc",
 };

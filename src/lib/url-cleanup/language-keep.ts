@@ -19,6 +19,7 @@ export type LanguageKeepMember = {
   killReason: string;
   killConfidence: number;
   cleanupStatus: string;
+  reviewDecision?: string | null;
 };
 
 export type LanguageKeepUpdate = {
@@ -115,7 +116,7 @@ export function planLanguageKeepUpdates(rows: LanguageKeepMember[]): LanguageKee
     if (sources.length === 0) continue;
     const reason = buildLanguageKeepReason(sources);
     for (const member of members) {
-      if (isSourceKeep(member) || member.killBand === "protected") continue;
+      if (isSourceKeep(member) || member.killBand === "protected" || member.reviewDecision === "kill") continue;
       if (
         member.killBand === "keep" &&
         member.cleanupStatus === "keep" &&

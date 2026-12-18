@@ -36,6 +36,7 @@ const SCORE_SELECT = {
   cleanupStatus: true,
   killBand: true,
   killReason: true,
+  reviewDecision: true,
 } as const;
 
 const LANGUAGE_ROW_SELECT = {
@@ -46,6 +47,7 @@ const LANGUAGE_ROW_SELECT = {
   killReason: true,
   killConfidence: true,
   cleanupStatus: true,
+  reviewDecision: true,
 } as const;
 
 type ScoreRow = {
@@ -71,6 +73,7 @@ type ScoreRow = {
   cleanupStatus: string;
   killBand: string;
   killReason: string;
+  reviewDecision: string | null;
 };
 
 export async function recomputeKillScoreChunk(cursor?: string): Promise<{
@@ -196,7 +199,7 @@ async function loadRowsByGroupKeys(groupKeys: string[]): Promise<LanguageKeepMem
   for (let i = 0; i < groupKeys.length; i += 100) {
     const patterns = groupKeys.slice(i, i + 100).map(groupKeyToPattern);
     const batch = await prisma.$queryRaw<LanguageKeepMember[]>`
-      SELECT id, "urlKey", "urlKeyNoHtml", "killBand", "killReason", "killConfidence"::int, "cleanupStatus"
+      SELECT id, "urlKey", "urlKeyNoHtml", "killBand", "killReason", "killConfidence"::int, "cleanupStatus", "reviewDecision"
       FROM "UrlInventory"
       WHERE ${Prisma.join(
         patterns.map((pattern) => Prisma.sql`"urlKeyNoHtml" ~ ${pattern}`),

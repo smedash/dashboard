@@ -9,6 +9,12 @@ import {
 import ExcelJS from "exceljs";
 import { displayCleanupStatus } from "@/lib/url-cleanup/cleanup-status";
 import { syncCleanupStatusFromKillBand } from "@/lib/url-cleanup/recompute";
+import {
+  formatRecommendation,
+  formatReviewDecision,
+  REVIEW_DECISION_LABELS,
+  REVIEW_DECISIONS,
+} from "@/lib/url-cleanup/review";
 
 export const maxDuration = 120;
 
@@ -37,6 +43,9 @@ export async function GET(request: NextRequest) {
   const ws = workbook.addWorksheet("Kill-Liste");
   ws.addRow([
     "URL",
+    "Area",
+    "Content Owner",
+    "Business Contact",
     "Land",
     "Sprache",
     "Section",
@@ -66,16 +75,22 @@ export async function GET(request: NextRequest) {
     "Konfidenz",
     "Band",
     "Begründung",
-    "Status",
-    "Notiz",
-    "Zuständig",
-    "Zuständig Mail",
+    "Recommendation",
+    "Decision",
+    "Rationale",
+    "Redirect",
+    "To do",
+    "Comment",
   ]);
   ws.getRow(1).font = { bold: true };
+  ws.views = [{ state: "frozen", xSplit: 1, ySplit: 1 }];
 
   for (const r of rows) {
     ws.addRow([
       r.url,
+      r.area,
+      r.ownerEmail ?? r.ownerName,
+      r.businessContactEmail,
       r.country,
       r.language,
       r.section,
@@ -105,12 +120,29 @@ export async function GET(request: NextRequest) {
       r.killConfidence,
       r.killBand,
       r.killReason,
-      displayCleanupStatus(r.killBand).label,
-      r.cleanupNote,
-      r.ownerName,
-      r.ownerEmail,
+      formatRecommendation(r.reviewRecommendation) || displayCleanupStatus(r.killBand).label,
+      formatReviewDecision(r.reviewDecision),
+      r.reviewRationale,
+      r.reviewRedirect,
+      r.reviewTodo,
+      r.reviewComment,
     ]);
   }
+
+  const decisionCol = ws.getRow(1).values as unknown[];
+  const decisionIdx = decisionCol.indexOf("Decision");
+  const decisionValidation: ExcelJS.DataValidation = {
+    type: "list",
+    allowBlank: true,
+    formulae: [`"${REVIEW_DECISIONS.map((d) => REVIEW_DECISION_LABELS[d]).join(",")}"`],
+    showErrorMessage: true,
+    errorTitle: "Ungültige Auswahl",
+    error: "Bitte Kill, Keep oder Not available auswählen.",
+  };
+  for (let rn = 2; rn <= rows.length + 1; rn++) {
+    ws.getRow(rn).getCell(decisionIdx).dataValidation = decisionValidation;
+  }
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: ws.columnCount } };
 
   const buffer = await workbook.xlsx.writeBuffer();
   return new NextResponse(Buffer.from(buffer), {

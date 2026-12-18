@@ -1348,6 +1348,19 @@ model UrlInventory {
   ownerEmail     String?
   ownerUpdatedAt DateTime?
 
+  area                 String?
+  businessContactEmail String?
+
+  // Entscheidung der Product Owner aus der zurückgespielten Kill-Liste
+  reviewDecision       String? // kill, keep, notAvailable
+  reviewRecommendation String? // Empfehlung zum Zeitpunkt der Entscheidung: kill, candidate, keep, mustKeep
+  reviewRationale      String?   @db.Text
+  reviewRedirect       String?   @db.Text
+  reviewTodo           String?   @db.Text
+  reviewComment        String?   @db.Text
+  reviewSource         String?
+  reviewUpdatedAt      DateTime?
+
   sitemaps        UrlInventorySitemap[]
   dimensionValues UrlDimensionValue[]
   content         UrlContent?
@@ -1373,6 +1386,8 @@ model UrlInventory {
   @@index([section])
   @@index([ownerEmail])
   @@index([ownerName])
+  @@index([reviewDecision])
+  @@index([area])
 }
 
 // SEO-Helper Content-Mapping — extrahierter Seiteninhalt je Inventar-URL

@@ -4,7 +4,7 @@ import { useMessages } from "@/i18n/I18nProvider";
 import { urlCleanupMessages } from "@/i18n/messages/url-cleanup";
 import type { InventoryFilters } from "./filter-state";
 
-type Facets = { countries: string[]; languages: string[] };
+type Facets = { countries: string[]; languages: string[]; areas?: string[] };
 type Sitemap = { id: string; sitemapUrl: string; countryPath: string | null };
 
 export function FilterBar({
@@ -216,6 +216,32 @@ export function FilterBar({
           <option value="keep">Keep</option>
           <option value="mustKeep">MustKeep</option>
         </select>
+        <select
+          value={filters.reviewDecision}
+          onChange={(e) => set("reviewDecision", e.target.value)}
+          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
+        >
+          <option value="">{t.filters.reviewDecision}</option>
+          <option value="any">{t.filters.reviewDecisionAny}</option>
+          <option value="none">{t.filters.reviewDecisionNone}</option>
+          <option value="kill">Kill</option>
+          <option value="keep">Keep</option>
+          <option value="notAvailable">Not available</option>
+        </select>
+        {(facets.areas?.length ?? 0) > 0 && (
+          <select
+            value={filters.area}
+            onChange={(e) => set("area", e.target.value)}
+            className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
+          >
+            <option value="">{t.filters.allAreas}</option>
+            {facets.areas?.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
     </div>
   );

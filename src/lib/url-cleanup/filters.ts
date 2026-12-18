@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { killBandsForCleanupStatus } from "./cleanup-status";
 import { ownerFilterWhere, parseOwnerFilter, type OwnerFilter } from "./owner";
+import { isReviewDecision, REVIEW_DECISION_NONE } from "./review";
 
 export type InventoryListQuery = {
   q?: string;
@@ -36,6 +37,8 @@ export type InventoryListQuery = {
   focusKeyword?: string;
   labsKeyword?: string;
   owner?: OwnerFilter;
+  reviewDecision?: string;
+  area?: string;
   preset?: "high" | "zero" | "protected" | "";
   page?: number;
   pageSize?: number;
@@ -91,6 +94,8 @@ export function parseInventoryQuery(sp: URLSearchParams): InventoryListQuery {
     focusKeyword: sp.get("focusKeyword")?.trim() || undefined,
     labsKeyword: sp.get("labsKeyword")?.trim() || undefined,
     owner: parseOwnerFilter(sp.get("owner")),
+    reviewDecision: sp.get("reviewDecision")?.trim() || undefined,
+    area: sp.get("area")?.trim() || undefined,
     preset: preset === "high" || preset === "zero" || preset === "protected" ? preset : "",
     page: num("page") ?? 0,
     pageSize: Math.min(num("pageSize") ?? 25, 200),
@@ -167,6 +172,10 @@ export function buildInventoryWhere(q: InventoryListQuery): Prisma.UrlInventoryW
   }
   const ownerWhere = q.owner ? ownerFilterWhere(q.owner) : null;
   if (ownerWhere) and.push(ownerWhere);
+  if (q.reviewDecision === REVIEW_DECISION_NONE) and.push({ reviewDecision: null });
+  else if (q.reviewDecision === "any") and.push({ reviewDecision: { not: null } });
+  else if (isReviewDecision(q.reviewDecision)) and.push({ reviewDecision: q.reviewDecision });
+  if (q.area) and.push({ area: q.area });
 
   return and.length ? { AND: and } : {};
 }

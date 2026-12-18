@@ -17,6 +17,8 @@ import {
   filtersToParams,
   type InventoryFilters,
 } from "@/components/url-cleanup/filter-state";
+import { ReviewImport } from "@/components/url-cleanup/ReviewImport";
+import { formatRecommendation, formatReviewDecision } from "@/lib/url-cleanup/review";
 import { useMessages } from "@/i18n/I18nProvider";
 import { urlCleanupMessages } from "@/i18n/messages/url-cleanup";
 
@@ -54,7 +56,35 @@ type Row = {
   killBand: string;
   cleanupStatus: string;
   lastmod: string | null;
+  area: string | null;
+  ownerName: string | null;
+  ownerEmail: string | null;
+  businessContactEmail: string | null;
+  reviewDecision: string | null;
+  reviewRecommendation: string | null;
+  reviewRationale: string | null;
+  reviewRedirect: string | null;
+  reviewTodo: string | null;
+  reviewComment: string | null;
+  reviewSource: string | null;
+  reviewUpdatedAt: string | null;
 };
+
+const DECISION_CLASS: Record<string, string> = {
+  kill: "border-red-300 text-red-700 dark:border-red-700 dark:text-red-300",
+  keep: "border-green-300 text-green-700 dark:border-green-700 dark:text-green-300",
+  notAvailable: "border-slate-300 text-slate-600 dark:border-slate-600 dark:text-slate-300",
+};
+
+function DecisionBadge({ decision }: { decision: string | null }) {
+  const label = formatReviewDecision(decision);
+  if (!label || !decision) return null;
+  return (
+    <span className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-medium ${DECISION_CLASS[decision] ?? ""}`}>
+      PO: {label}
+    </span>
+  );
+}
 
 type LabsRow = { keyword: string; rankGroup: number; searchVolume: number | null };
 
@@ -65,10 +95,11 @@ export default function InventarPage() {
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
   const [rows, setRows] = useState<Row[]>([]);
-  const [facets, setFacets] = useState<{ countries: string[]; languages: string[] }>({
+  const [facets, setFacets] = useState<{ countries: string[]; languages: string[]; areas?: string[] }>({
     countries: [],
     languages: [],
   });
+  const [importOpen, setImportOpen] = useState(false);
   const [sitemaps, setSitemaps] = useState<Array<{ id: string; sitemapUrl: string; countryPath: string | null }>>(
     []
   );
@@ -189,6 +220,13 @@ export default function InventarPage() {
         >
           {t.inventory.excelExport}
         </a>
+        <button
+          type="button"
+          onClick={() => setImportOpen((v) => !v)}
+          className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600"
+        >
+          {t.inventory.excelImport}
+        </button>
         <button type="button" className="px-2 py-1 text-xs rounded border border-slate-300 dark:border-slate-600" onClick={() => setStatus("kill")}>
           {t.inventory.markKill}
         </button>
@@ -200,6 +238,8 @@ export default function InventarPage() {
         </button>
         {statusMsg && <span className="text-xs text-slate-500">{statusMsg}</span>}
       </div>
+
+      {importOpen && <ReviewImport onClose={() => setImportOpen(false)} onImported={() => load()} />}
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-x-auto">
         <table className="w-full min-w-[70rem] table-fixed text-sm">
@@ -314,8 +354,11 @@ export default function InventarPage() {
                     <span className="text-slate-400">—</span>
                   )}
                 </td>
-                <td className="px-3 py-2 text-xs align-top overflow-hidden">
+                <td className="px-3 py-2 text-xs align-top overflow-hidden space-y-1">
                   <CleanupStatusBadge killBand={r.killBand} />
+                  <div>
+                    <DecisionBadge decision={r.reviewDecision} />
+                  </div>
                 </td>
               </tr>
             ))}
@@ -397,6 +440,39 @@ export default function InventarPage() {
               <div className="text-xs font-medium text-slate-500 mb-1">{t.inventory.detail.focusKeywords}</div>
               <p className="text-sm">{detail.focusKeywords.join(", ") || "—"}</p>
             </div>
+            {(detail.area || detail.ownerEmail || detail.ownerName || detail.businessContactEmail || detail.reviewDecision) && (
+              <div className="border-t border-slate-200 dark:border-slate-700 pt-3">
+                <div className="text-xs font-medium text-slate-500 mb-2">{t.inventory.detail.review}</div>
+                <dl className="grid grid-cols-2 gap-2 text-sm">
+                  {(
+                    [
+                      [t.inventory.detail.decision, formatReviewDecision(detail.reviewDecision)],
+                      [t.inventory.detail.recommendation, formatRecommendation(detail.reviewRecommendation)],
+                      [t.inventory.detail.rationale, detail.reviewRationale],
+                      [t.inventory.detail.redirect, detail.reviewRedirect],
+                      [t.inventory.detail.todo, detail.reviewTodo],
+                      [t.inventory.detail.comment, detail.reviewComment],
+                      [t.inventory.detail.area, detail.area],
+                      [t.inventory.detail.owner, detail.ownerEmail ?? detail.ownerName],
+                      [t.inventory.detail.businessContact, detail.businessContactEmail],
+                      [
+                        t.inventory.detail.source,
+                        detail.reviewSource
+                          ? `${detail.reviewSource}${detail.reviewUpdatedAt ? ` · ${new Date(detail.reviewUpdatedAt).toLocaleDateString(t.displayLocale)}` : ""}`
+                          : null,
+                      ],
+                    ] as Array<[string, string | null]>
+                  )
+                    .filter(([, value]) => value)
+                    .map(([label, value]) => (
+                      <div key={label} className="contents">
+                        <dt className="text-slate-500">{label}</dt>
+                        <dd className="break-all">{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setDetail(null)}
