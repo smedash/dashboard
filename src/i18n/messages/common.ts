@@ -73,7 +73,7 @@ export const commonMessages = defineMessages({
       customerJourney: "Customer Journey",
       keywordMapping: "Keyword Mapping",
       superAgent: "SuperAgent",
-      seoHelper: "SEO Helper",
+      seoHelper: "Helper",
     },
   },
   en: {
@@ -147,7 +147,7 @@ export const commonMessages = defineMessages({
       customerJourney: "Customer journey",
       keywordMapping: "Keyword mapping",
       superAgent: "SuperAgent",
-      seoHelper: "SEO Helper",
+      seoHelper: "Helper",
     },
   },
 });

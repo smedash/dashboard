@@ -1507,11 +1507,14 @@ model KeywordMapProject {
   id              String          @id @default(cuid())
   name            String
   category        String? // KVP-Kategorie: Mortgages, Accounts&Cards, Investing, Pension, Digital Banking
+  coreDescription String?         @db.Text // Kernthema und Abgrenzung für die Kernnähe-Bewertung der Topic-Gaps
   countryCode     String          @default("ch")
   languageCode    String          @default("de")
   dropdownOptions Json? // { pageType: [], funnel: [], targetGroup: [], topicAuthority: [] }
   createdById     String
   urls            KeywordMapUrl[]
+  topicBlocks     KeywordMapTopicBlock[]
+  topicRelevance  KeywordMapTopicRelevance[]
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 }
@@ -1568,6 +1571,42 @@ model KeywordMapKeyword {
   @@index([keyword])
 }
 
+// Projektübergreifende Einstellungen für das Keyword Mapping (Singleton id = "default")
+model KeywordMapSettings {
+  id             String   @id @default("default")
+  excludedBrands String[] @default([]) // Fremdmarken, die nicht als Topic-Gap oder Keyword-Vorschlag erscheinen sollen
+  updatedAt      DateTime @updatedAt
+}
+
+// Als irrelevant gelöschte Topics eines Projekts; tauchen in Gap-Analysen nicht mehr auf
+model KeywordMapTopicBlock {
+  id          String            @id @default(cuid())
+  projectId   String
+  project     KeywordMapProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key         String // topicKey(topic)
+  topic       String
+  createdById String
+  createdAt   DateTime          @default(now())
+
+  @@unique([projectId, key])
+}
+
+// Kernnähe eines Topics zum Projekt (KI-Bewertung + Embedding-Ähnlichkeit); gilt nur, solange profileHash zum Kernthema-Profil passt
+model KeywordMapTopicRelevance {
+  id          String            @id @default(cuid())
+  projectId   String
+  project     KeywordMapProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key         String // topicKey(topic)
+  llmScore    Int?
+  tier        String? // core, adjacent, peripheral, offtopic
+  reason      String?           @db.Text
+  similarity  Float?
+  profileHash String
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([projectId, key])
+}
+
 model KeywordMapTopicGap {
   id            String        @id @default(cuid())
   urlId         String
@@ -1584,8 +1623,42 @@ model KeywordMapTopicGap {
   crossCoverageError String?  @db.Text // Fehler beim Abgleich mit anderen URLs aus dem Content-Mapping
   linksCheckedAt     DateTime? // Letzte Prüfung der internen Links zu den anderswo abdeckenden URLs
   linkCheckError     String?   @db.Text
+  excludedResults    Json? // Wegen Marken-Ausschluss oder Sperrliste ausgeblendete Topics; werden beim Entfernen zurückgeholt
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
   @@index([urlId, createdAt])
+}
+
+// Helper VA Gaps — gespeicherte Verbesserungsvorschläge einer Abdeckungsprüfung inkl. KI-Antworten
+model VaGapSet {
+  id          String      @id @default(cuid())
+  keyword     String
+  scope       String      @db.Text // geprüfte URL oder Title-Filter des Content-Mappings
+  checkMode   String // live, mapping, site
+  coverage    Int
+  language    String      @default("de")
+  createdById String
+  items       VaGapItem[]
+  createdAt   DateTime    @default(now())
+
+  @@index([createdAt])
+}
+
+model VaGapItem {
+  id           String   @id @default(cuid())
+  setId        String
+  set          VaGapSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  position     Int
+  question     String   @db.Text
+  searchIntent String?
+  status       String // missing, partial
+  evidence     String?  @db.Text
+  url          String?  @db.Text
+  answer       String?   @db.Text
+  answerError  String?   @db.Text
+  approvedAt   DateTime? // null = offen, gesetzt = nach Fact-Check genehmigt
+  approvedById String?
+
+  @@index([setId, position])
 }

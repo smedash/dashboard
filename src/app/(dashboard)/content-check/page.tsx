@@ -9,7 +9,7 @@ import { REVIEW_STATUSES, STATUS_CONFIG } from "@/lib/content-workflow";
 import { isReviewStepPastDue } from "@/lib/review-deadline";
 import { ArticleReviewView, type ReviewArticle } from "@/components/content-check/ArticleReviewView";
 import { formatReviewDueDate } from "@/lib/review-deadline";
-import { downloadArticleHtml, downloadArticlePdf } from "@/lib/article-download";
+import { downloadArticleDocx, downloadArticleHtml, downloadArticlePdf } from "@/lib/article-download";
 import { useLocale, useMessages } from "@/i18n/I18nProvider";
 import { contentCheckMessages } from "@/i18n/messages/content-check";
 
@@ -199,6 +199,14 @@ function ContentCheckInner() {
                     title={t.downloadPdf}
                   >
                     PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadArticleDocx(article)}
+                    className="px-2 py-1 text-[11px] rounded-md border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800"
+                    title={t.downloadWord}
+                  >
+                    Word
                   </button>
                   {article.revisionRequestedAt && (
                     <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">

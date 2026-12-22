@@ -464,7 +464,7 @@ export function Sidebar() {
   const isCustomerJourneyActive = pathname === "/customer-journey";
   const isKeywordMappingActive = pathname === "/keyword-mapping";
   const isSuperAgentActive = pathname === "/superagent";
-  const isSEOHelperActive = pathname.startsWith("/seo-helper");
+  const isSEOHelperActive = pathname === "/helper" || pathname.startsWith("/helper/");
   const t = useMessages(commonMessages);
   
   // State für ausgeklappte Menüpunkte
@@ -679,7 +679,7 @@ export function Sidebar() {
               {t.nav.superAgent}
             </Link>
             <Link
-              href="/seo-helper"
+              href="/helper"
               className={`group flex gap-x-3 rounded-lg p-3 text-sm font-medium transition-all duration-200 ${
                 isSEOHelperActive
                   ? "bg-teal-600 text-white"

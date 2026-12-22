@@ -37,6 +37,7 @@
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
     "@vercel/blob": "^2.0.1",
+    "docx": "^9.16.2",
     "dotenv": "^17.2.3",
     "exceljs": "^4.4.0",
     "googleapis": "^168.0.0",

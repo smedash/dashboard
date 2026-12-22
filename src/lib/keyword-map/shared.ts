@@ -87,6 +87,125 @@ export interface TopicGapSummaryDto {
   createdAt: string;
 }
 
+/** Vorkommen eines projektweit offenen Topics in der Gap-Analyse einer URL */
+export interface ProjectTopicGapOccurrence {
+  urlId: string;
+  url: string;
+  focusKeyword: string;
+  /** Summe der Suchvolumen aller Keywords der SEOSpark-Recherche zum Fokus-Keyword; null = noch nicht recherchiert */
+  focusClusterSv: number | null;
+  gapId: string;
+  /** Position in `results` der Gap-Analyse */
+  index: number;
+  path: string[];
+  reason: string;
+  editorialArticleId: string | null;
+}
+
+/** Topic, das weder auf einer Projekt-URL noch auf einer anderen URL aus dem Content-Mapping abgedeckt ist */
+export interface ProjectTopicGap {
+  key: string;
+  topic: string;
+  /** Google-Ads-Suchvolumen des Topic-Begriffs; null = noch nicht abgefragt */
+  topicSv: number | null;
+  /** Summe der Cluster-Suchvolumen der betroffenen Fokus-Keywords (jedes Keyword einmal) */
+  clusterSv: number;
+  occurrences: ProjectTopicGapOccurrence[];
+  /** Kernnähe 0–100 (KI-Bewertung kombiniert mit Embedding-Ähnlichkeit); null = noch nicht bewertet */
+  relevance: number | null;
+  tier: TopicRelevanceTier | null;
+  relevanceReason: string | null;
+  /** Cosinus-Ähnlichkeit zwischen Topic und Kernthema-Profil */
+  similarity: number | null;
+  /** Search Intent des Topic-Begriffs (DataForSEO Labs); null = noch nicht abgefragt */
+  intent: TopicSearchIntent | null;
+  priority: number;
+}
+
+export const SEARCH_INTENTS = ["informational", "navigational", "commercial", "transactional"] as const;
+
+export interface TopicSearchIntent {
+  label: string;
+  probability: number;
+  secondary: { label: string; probability: number }[];
+}
+
+export const TOPIC_RELEVANCE_TIERS = ["core", "adjacent", "peripheral", "offtopic"] as const;
+export type TopicRelevanceTier = (typeof TOPIC_RELEVANCE_TIERS)[number];
+
+/** 75 % KI-Bewertung, 25 % Embedding-Ähnlichkeit (min-max-normalisiert über die Topics des Projekts). */
+export function combineRelevance(llmScore: number | null, simNorm: number | null): number | null {
+  if (llmScore === null) return simNorm === null ? null : Math.round(simNorm);
+  if (simNorm === null) return Math.round(llmScore);
+  return Math.round(0.75 * llmScore + 0.25 * simNorm);
+}
+
+/** Nicht bewertete Topics zählen mit neutraler Kernnähe 50. */
+export function topicPriority(relevance: number | null, topicSv: number | null, occurrences: number): number {
+  return ((relevance ?? 50) / 100) * Math.log10((topicSv ?? 0) + 10) * Math.sqrt(occurrences);
+}
+
+/** KI-Artikelvorschlag zu einem offenen Topic */
+export interface TopicArticleSuggestion {
+  title: string;
+  reason: string;
+}
+
+export interface ProjectTopicGapsResponse {
+  gaps: ProjectTopicGap[];
+  stats: {
+    urls: number;
+    analyzed: number;
+    /** Analysen ohne (erfolgreichen) Abgleich mit dem Content-Mapping; deren Topics fehlen in der Liste */
+    unchecked: number;
+  };
+  /** Fokus-Keywords offener Topics ohne SEOSpark-Recherche */
+  unresearched: string[];
+  /** Anzahl Topics ohne abgefragtes Suchvolumen; null = Land/Sprache des Projekts nicht unterstützt */
+  topicSvMissing: number | null;
+  /** Anzahl Topics ohne aktuelle Kernnähe-Bewertung */
+  relevanceMissing: number;
+  /** Anzahl Topics ohne abgefragten Search Intent */
+  intentMissing: number;
+}
+
+export function topicKey(topic: string): string {
+  return cleanText(topic).toLowerCase();
+}
+
+export function computeCoverageScore(items: Pick<TopicGapItem, "status">[]): number {
+  if (items.length === 0) return 0;
+  const covered = items.filter((i) => i.status === "covered").length;
+  const partial = items.filter((i) => i.status === "partial").length;
+  return Math.round((100 * (covered + 0.5 * partial)) / items.length);
+}
+
+/** Bereinigt die Marken-Ausschlussliste (eine Marke pro Eintrag, ohne Duplikate, sortiert). */
+export function cleanBrandList(values: string[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const v of values) {
+    const brand = cleanText(v);
+    if (brand && !byKey.has(brand.toLowerCase())) byKey.set(brand.toLowerCase(), brand);
+  }
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Prüft, ob ein Text eine der Marken enthält. Treffer zählen am Wortanfang,
+ * damit auch Komposita wie „Revolutkonto“ oder „Revolut-Karte“ erkannt werden.
+ */
+export function createBrandMatcher(brands: string[]): (text: string) => boolean {
+  if (brands.length === 0) return () => false;
+  const alternatives = brands.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+"));
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives.join("|")})`, "iu");
+  return (text) => re.test(text);
+}
+
+/** Topic gilt als Marken-Topic, wenn das Topic selbst oder ein übergeordneter Knoten die Marke nennt. */
+export function isBrandTopic(item: Pick<TopicGapItem, "topic" | "path">, matches: (text: string) => boolean): boolean {
+  return matches(item.topic) || item.path.some(matches);
+}
+
 export interface MapUrlDto {
   id: string;
   url: string;
@@ -217,7 +336,8 @@ export function dedupeDfsKeywords(rows: DfsKeywordRow[]): DfsKeywordRow[] {
   return [...best.values()];
 }
 
-export function pickTopKeyword(rows: DfsKeywordRow[]): DfsKeywordRow | null {
+export function pickTopKeyword(allRows: DfsKeywordRow[], isExcluded: (keyword: string) => boolean = () => false): DfsKeywordRow | null {
+  const rows = allRows.filter((r) => !isExcluded(r.keyword));
   if (rows.length === 0) return null;
   const top20 = rows.filter((r) => r.rankGroup > 0 && r.rankGroup <= 20);
   const pool = top20.length > 0 ? top20 : rows;

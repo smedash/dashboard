@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SGsuite Logo C – Suite-Module</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#475569}a:hover{color:#0B1533}
+</style>
+</helmet>
+<div style="width: 960px; height: 560px; display: flex; flex-direction: column; font-family: 'Space Grotesk', system-ui, sans-serif; color: #0B1533; background: #F7F8FA">
+<div style="height: 340px; display: flex; align-items: center; justify-content: center; gap: 22px">
+<svg viewBox="0 0 64 64" width="92" height="92" aria-hidden="true"><rect x="6" y="14" width="22" height="22" rx="5" fill="#0B1533"></rect><rect x="34" y="4" width="22" height="22" rx="5" fill="{{accent}}"></rect><rect x="6" y="42" width="22" height="22" rx="5" fill="#0B1533"></rect><rect x="34" y="42" width="22" height="22" rx="5" fill="#0B1533"></rect></svg>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 78px; line-height: 1; letter-spacing: -0.03em"><span style="font-weight: 700">SG</span><span style="font-weight: 400">suite</span></div>
+<div style="font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #475569; padding-left: 4px">Search &amp; Growth Suite</div>
+</div>
+</div>
+<div style="height: 220px; display: flex">
+<div style="flex: 1 1 0; background: #0B1533; display: flex; align-items: center; justify-content: center; gap: 14px; color: #FFFFFF">
+<svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true"><rect x="6" y="14" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="4" width="22" height="22" rx="5" fill="{{accent}}"></rect><rect x="6" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect></svg>
+<div style="font-size: 46px; line-height: 1; letter-spacing: -0.03em"><span style="font-weight: 700">SG</span><span style="font-weight: 400">suite</span></div>
+</div>
+<div style="width: 360px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 28px">
+<div style="width: 104px; height: 104px; border-radius: 24px; background: #0B1533; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 64 64" width="62" height="62" aria-hidden="true"><rect x="6" y="14" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="4" width="22" height="22" rx="5" fill="{{accent}}"></rect><rect x="6" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect></svg></div>
+<div style="width: 48px; height: 48px; border-radius: 12px; background: #0B1533; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect x="6" y="14" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="4" width="22" height="22" rx="5" fill="{{accent}}"></rect><rect x="6" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect></svg></div>
+<div style="width: 24px; height: 24px; border-radius: 6px; background: #0B1533; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 64 64" width="17" height="17" aria-hidden="true"><rect x="6" y="14" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="4" width="22" height="22" rx="5" fill="{{accent}}"></rect><rect x="6" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect><rect x="34" y="42" width="22" height="22" rx="5" fill="#FFFFFF"></rect></svg></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F97316","options":["#F97316","#12B76A","#2563EB","#7C3AED"]},"$preview":{"width":960,"height":560}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#F97316' };
+}
+}
+</script>
+</body>
+</html>

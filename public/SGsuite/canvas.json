@@ -1,0 +1,50 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 960,
+      "h": 560,
+      "title": "A · Lupe & Aufwärtspfeil"
+    },
+    {
+      "file": "Balken.dc.html",
+      "x": 1040,
+      "y": 0,
+      "w": 960,
+      "h": 560,
+      "title": "B · Wachstumsbalken"
+    },
+    {
+      "file": "Module.dc.html",
+      "x": 0,
+      "y": 680,
+      "w": 960,
+      "h": 560,
+      "title": "C · Suite-Module"
+    },
+    {
+      "file": "Monogramm.dc.html",
+      "x": 1040,
+      "y": 680,
+      "w": 960,
+      "h": 560,
+      "title": "D · G-Monogramm"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 2000,
+      "text": "SGsuite – Logo-Konzepte",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
